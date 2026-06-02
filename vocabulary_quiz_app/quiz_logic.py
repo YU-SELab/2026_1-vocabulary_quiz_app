@@ -9,6 +9,7 @@ from dataclasses import dataclass
 class Word:
     term: str
     meaning: str
+    example: str | None = None # 예문 필드. 예문이 없는 경우를 판별하기 위해 기본값은 none으로 설정함.
 
 
 def normalize_answer(text: str) -> str:
