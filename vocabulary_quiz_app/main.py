@@ -3,12 +3,13 @@ from __future__ import annotations
 import tkinter as tk
 
 from vocabulary_quiz_app.app import VocabularyQuizApp
-from vocabulary_quiz_app.data import WORD_CATEGORIES
+from vocabulary_quiz_app.data import WORDS
 
 
 def main() -> int:
     root = tk.Tk()
-    VocabularyQuizApp(root, WORD_CATEGORIES)
+    # 앱에서 카테고리를 선택할 수 있도록 전체 카테고리 단어장을 전달한다.
+    VocabularyQuizApp(root, WORDS)
     root.mainloop()
     return 0
 

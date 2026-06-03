@@ -10,6 +10,8 @@ from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, word_categories: dict[str, list[Word]]) -> None:
+        # 전체 단어장을 카테고리별로 보관
+        # 처음에는 첫 번째 카테고리로 퀴즈를 시작.
         self.word_categories = word_categories
         self.category_names = list(word_categories)
         self.words = word_categories[self.category_names[0]]
@@ -31,6 +33,7 @@ class VocabularyQuizApp:
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
 
+        # 여러 카테고리 중 하나를 고르는 영역.
         category_frame = ttk.Frame(root)
         category_frame.pack(pady=(16, 4))
         ttk.Label(category_frame, text="카테고리").pack(side=tk.LEFT, padx=(0, 8))
@@ -64,6 +67,7 @@ class VocabularyQuizApp:
         self.next_word()
 
     def change_category(self, event: tk.Event[tk.Misc] | None = None) -> None:
+        # 카테고리를 바꾸면 해당 단어장으로 교체 후 점수를 초기화.
         selected_category = self.category_var.get()
         self.words = self.word_categories[selected_category]
         self.score = 0

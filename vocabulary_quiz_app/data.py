@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from vocabulary_quiz_app.quiz_logic import Word
 
-WORD_CATEGORIES: dict[str, list[Word]] = {
+# 카테고리 이름별로 사용할 단어장을 나누어 저장한다.
+# basic은 기존 기본 단어장이고, 나머지는 새로 추가된 주제별 단어장이다.
+WORDS: dict[str, list[Word]] = {
     "basic": [
         Word(term="apple", meaning="사과"),
         Word(term="book", meaning="책"),
