@@ -34,6 +34,9 @@ class VocabularyQuizApp:
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
 
+        # Enter 키 받기
+        self.answer_entry.bind("<Return>", lambda e: self.check_and_next())
+
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
@@ -55,6 +58,13 @@ class VocabularyQuizApp:
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
+
+    # 채첨 상태 판별 메서드
+    def check_and_next(self) -> None:
+        if self.checked:
+            self.next_word()
+        else:
+            self.check_current()
 
     def check_current(self) -> None:
         if self.current is None or self.checked:
