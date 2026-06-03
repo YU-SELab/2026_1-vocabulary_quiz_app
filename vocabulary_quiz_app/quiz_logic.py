@@ -1,15 +1,15 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import random
 
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 
 
 @dataclass(frozen=True)
 class Word:
     term: str
     meaning: str
-
+    examples:tuple[str,...]=field(default_factory=tuple)
 
 def normalize_answer(text: str) -> str:
     return " ".join(text.strip().lower().split())
