@@ -1,4 +1,4 @@
-from __future__ import annotations
+from __future__ import annotations #python -m 실행 진입점
 
 import tkinter as tk
 

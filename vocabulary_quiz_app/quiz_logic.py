@@ -1,4 +1,4 @@
-from __future__ import annotations
+from __future__ import annotations #단어 선택 및 채점 로직
 
 import random
 
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 class Word:
     term: str
     meaning: str
+    difficulty: str = "초급"
 
 
 def normalize_answer(text: str) -> str:
