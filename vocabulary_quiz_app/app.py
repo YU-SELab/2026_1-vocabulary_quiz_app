@@ -19,6 +19,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        # 제한시간을 10초로 초기화
         self.time_left = self.TIME_LIMIT_SECONDS
         self.timer_job: str | None = None
 
@@ -32,6 +33,7 @@ class VocabularyQuizApp:
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        # 타이머 표시
         self.timer_var = tk.StringVar(value=f"제한시간: {self.TIME_LIMIT_SECONDS}초")
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
@@ -55,6 +57,7 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
+        # 이전 문제의 타이머가 남아 있으면 새 문제 타이머와 겹치지 않도록 중지한다.
         self.stop_timer()
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
@@ -63,11 +66,13 @@ class VocabularyQuizApp:
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
+        # 다음문제로 넘어갈 때마다 제한시간 초기화.
         self.start_timer()
 
     def check_current(self) -> None:
         if self.current is None or self.checked:
             return
+        # 답을 제출하면 타이머 중지.
         self.stop_timer()
         self.checked = True
         self.total += 1
@@ -81,23 +86,28 @@ class VocabularyQuizApp:
         self.check_button.state(["disabled"])
 
     def start_timer(self) -> None:
+        # 제한시간을 시작, 초기화하고 1초 뒤 tick_timer를 실행.
         self.time_left = self.TIME_LIMIT_SECONDS
         self.timer_var.set(f"제한시간: {self.time_left}초")
         self.timer_job = self.root.after(1000, self.tick_timer)
 
     def stop_timer(self) -> None:
+        # 타이머 중지.
         if self.timer_job is not None:
             self.root.after_cancel(self.timer_job)
             self.timer_job = None
 
     def tick_timer(self) -> None:
+        # 이미 채점된 문제는 타이머 중지.
         if self.checked:
             self.timer_job = None
             return
 
+        # 줄어드는 시간 표시.
         self.time_left -= 1
         self.timer_var.set(f"제한시간: {self.time_left}초")
 
+        # 제한시간이 끝나면 자동으로 오답 처리.
         if self.time_left <= 0:
             self.timer_job = None
             self.mark_timeout()
@@ -106,6 +116,7 @@ class VocabularyQuizApp:
         self.timer_job = self.root.after(1000, self.tick_timer)
 
     def mark_timeout(self) -> None:
+        # 제한시간 종료 시 오답으로 처리하고 정답을 보여준다.
         if self.current is None or self.checked:
             return
         self.checked = True
