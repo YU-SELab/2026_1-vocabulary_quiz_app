@@ -64,4 +64,16 @@ WORDS: dict[str, list[Word]] = {
         Word(term="India", meaning="인도"),
         Word(term="Egypt", meaning="이집트"),
     ],
+    "sports": [
+        Word(term="soccer", meaning="축구"),
+        Word(term="baseball", meaning="야구"),
+        Word(term="basketball", meaning="농구"),
+        Word(term="volleyball", meaning="배구"),
+        Word(term="tennis", meaning="테니스"),
+        Word(term="swimming", meaning="수영"),
+        Word(term="running", meaning="달리기"),
+        Word(term="skiing", meaning="스키"),
+        Word(term="boxing", meaning="복싱"),
+        Word(term="golf", meaning="골프"),
+    ],
 }
