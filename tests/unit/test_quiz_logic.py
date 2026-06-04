@@ -1,6 +1,7 @@
 import random
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.data import WORDS
+from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word, make_choices
 
 
 def test_check_answer_normalized() -> None:
@@ -27,3 +28,22 @@ def test_draw_word_empty_list_raises() -> None:
         assert "empty" in str(exc)
     else:
         raise AssertionError("Expected ValueError for empty word list")
+
+
+def test_make_choices_includes_correct_meaning() -> None:
+    choices = make_choices(WORDS[0], WORDS, count=4, rng=random.Random(0))
+    assert WORDS[0].meaning in choices
+
+
+def test_make_choices_has_no_duplicates() -> None:
+    choices = make_choices(WORDS[0], WORDS, count=4, rng=random.Random(0))
+    assert len(choices) == 4
+    assert len(choices) == len(set(choices))
+
+
+def test_make_choices_distractors_come_from_other_words() -> None:
+    choices = make_choices(WORDS[0], WORDS, count=4, rng=random.Random(0))
+    other_meanings = {word.meaning for word in WORDS if word is not WORDS[0]}
+    for choice in choices:
+        if choice != WORDS[0].meaning:
+            assert choice in other_meanings
