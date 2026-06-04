@@ -5,7 +5,7 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word, get_chosung
 
 
 class VocabularyQuizApp:
@@ -38,6 +38,8 @@ class VocabularyQuizApp:
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
+        self.hint_button = ttk.Button(buttons, text="초성 힌트", command=self.show_hint)
+        self.hint_button.pack(side=tk.LEFT, padx=6)
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
@@ -54,6 +56,7 @@ class VocabularyQuizApp:
         self.feedback_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
+        self.hint_button.state(["!disabled"])
         self.answer_entry.focus()
 
     def check_current(self) -> None:
@@ -69,3 +72,10 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+        self.hint_button.state(["disabled"])
+
+    def show_hint(self) -> None:
+        if self.current is None or self.checked:
+            return
+        hint_text = get_chosung(self.current.meaning)
+        self.feedback_var.set(f"초성 힌트: {hint_text}")
