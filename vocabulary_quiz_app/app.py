@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 import tkinter as tk
 
-from tkinter import ttk, font
+from tkinter import ttk, font, messagebox # 팝업창을 위해 추가했습니다.
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
@@ -16,6 +16,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.word_list = [] # 단어를 저장할 리스트
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -48,8 +49,32 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+
+        if not self.word_list:
+            if self.total > 0: # 안 쓰면 앱 실행하자마자 해당 조건문에 걸려 오류 발생
+
+                # 팝업창 생성
+                restart = messagebox.askyesno("학습 완료", "모든 단어를 학습했습니다.\n재시작하시겠습니까?")
+                if restart:
+                    self.score = 0
+                    self.total = 0
+                    self.score_var.set("Score: 0/0")
+                else:
+                    self.word_var.set("학습 종료")
+                    self.feedback_var.set("수고하셨습니다!")
+                    self.answer_entry.state(["disabled"]) # 단어 입력창 없애기
+                    self.check_button.state(["disabled"])
+                    return
+
+	    # 단어장 전체를 랜덤 순으로 복사한다. 단, 원본 훼손을 방지함
+            self.word_list = list(self.words)
+            self.rng.shuffle(self.word_list)
+
+	# 기존 코드는 self.current = draw_word(self.words, self.rng)였습니다.
+	# list 맨 끝에서 단어를 뽑아냄으로써 중복 출제를 막음
+        self.current = self.word_list.pop()
         self.word_var.set(self.current.term)
+        self.answer_entry.state(["!disabled"]) # 단어 입력창 다시 생성
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
         self.checked = False
