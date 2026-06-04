@@ -8,6 +8,7 @@ from vocabulary_quiz_app.data import WORDS
 
 def main() -> int:
     root = tk.Tk()
+    # 전체 카테고리 단어장을 전달.
     VocabularyQuizApp(root, WORDS)
     root.mainloop()
     return 0
