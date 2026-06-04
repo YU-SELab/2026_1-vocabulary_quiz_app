@@ -38,6 +38,10 @@ class VocabularyQuizApp:
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
+        """힌트버튼을 추가합니다"""
+        ttk.Button(buttons, text="힌트", command=self.show_hint).pack(
+            side=tk.LEFT, padx=6
+        )
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
@@ -69,3 +73,11 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+    
+    def show_hint(self) -> None:
+        if self.current is None:
+            return
+        """현재 단어의 뜻을 가져옵니다"""
+        meaning = self.current.meaning
+        """뜻의 길이를 표시합니다"""
+        self.feedback_var.set(f"힌트: 뜻은 {len(meaning)}글자입니다.")
