@@ -42,7 +42,7 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
-        self.retry_bin = ttk.Button(buttons, text = "틀린단어 재시험", commands = self.wrong)
+        self.retry_bin = ttk.Button(buttons, text = "틀린단어 재시험", command = self.retry_wrong)
         self.retry_bin.pack(side = tk.LEFT, padx = 6)
         self.retry_bin.state(["disabled"])
 
