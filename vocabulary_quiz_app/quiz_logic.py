@@ -24,3 +24,8 @@ def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
     return chooser.choice(words)
+
+def get_hint(word: Word) -> str:
+    if not word.meaning:
+        return ""
+    return f"힌트: 첫 글자는 '{word.meaning[0]}'입니다. (총 {len(word.meaning)}글자)"
