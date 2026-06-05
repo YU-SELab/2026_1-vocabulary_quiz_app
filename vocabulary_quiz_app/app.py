@@ -5,7 +5,8 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+# 1. 맨 위 import에 우리가 만든 get_hint를 추가했습니다.
+from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word, get_hint
 
 
 class VocabularyQuizApp:
@@ -21,23 +22,30 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x300")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        self.hint_var = tk.StringVar(value="")
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
-        self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
+        self.answer_entry.pack(pady=6, ipadx=6, ipady=4)
+
+        ttk.Label(root, textvariable=self.hint_var, foreground="blue", font=("NanumGothic", 10)).pack(pady=2)
 
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
+
+
+        ttk.Button(buttons, text="힌트", command=self.show_hint).pack(side=tk.LEFT, padx=6)
+
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
@@ -52,6 +60,7 @@ class VocabularyQuizApp:
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
+        self.hint_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
@@ -69,3 +78,8 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+
+    def show_hint(self) -> None:
+        if self.current is not None:
+            self.hint_var.set(get_hint(self.current))
