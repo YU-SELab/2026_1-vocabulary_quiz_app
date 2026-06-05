@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import random
 import tkinter as tk
@@ -47,6 +47,13 @@ class VocabularyQuizApp:
 
         self.next_word()
 
+        self.retry_button = ttk.Button(
+            root, 
+            text="다시하기", 
+            command=self.restart_quiz
+        )
+        self.retry_button.pack(pady=5)
+
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
@@ -69,3 +76,11 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+
+    def restart_quiz(self) -> None:
+        self.score = 0
+        self.total = 0
+        self.score_var.set(f"Score: {self.score}/{self.total}")
+        self.next_word()
+        self.feedback_var.set("퀴즈를 다시 시작합니다!")
