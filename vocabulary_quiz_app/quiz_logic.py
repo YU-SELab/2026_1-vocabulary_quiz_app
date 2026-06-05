@@ -24,3 +24,7 @@ def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
     return chooser.choice(words)
+
+def reset_quiz(self) -> None:
+        self.score = 0
+        self.current_index = 0
