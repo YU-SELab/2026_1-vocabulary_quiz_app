@@ -17,11 +17,17 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
 
+        #스타일 설정
+        self.style = ttk.Style()
+        self.style.configure("Success.TLabel", foreground="green",font=("NanumGothic", 12,"bold"))
+        self.style.configure("Danger.TLabel", foreground="red",font=("NanumGothic", 12,"bold"))
+
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        #공간 확장
+        root.geometry("420x340") 
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -42,8 +48,13 @@ class VocabularyQuizApp:
             side=tk.LEFT, padx=6
         )
 
-        ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
+        #피드백 레이블에 style 적용을 위해 변수 할당
+        self.feedback_label = ttk.Label(root, textvariable=self.feedback_var)
+        self.feedback_label.pack(pady=8)
+
         ttk.Label(root, textvariable=self.score_var).pack()
+
+        root.bind("<Return>", self.handle_enter) #엔터키 이벤트 바인딩
 
         self.next_word()
 
@@ -52,6 +63,7 @@ class VocabularyQuizApp:
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
+        self.feedback_label.configure(style="TLabel") #피드백 레이블 스타일 초기화"
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
@@ -61,11 +73,20 @@ class VocabularyQuizApp:
             return
         self.checked = True
         self.total += 1
-        user_input = self.answer_entry.get()
+        user_input = self.answer_entry.get().strip()  # 입력값 양쪽 공백 제거
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("정답입니다!")
+            self.feedback_label.configure(style="Success.TLabel")  #정답 스타일 적용
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            self.feedback_label.configure(style="Danger.TLabel")  #오답 스타일 적용
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    #엔터키 입력 처리 핸들러
+    def handle_enter(self,event) -> None:
+        if not self.checked:                #채점 전이면 채점 진행
+            self.check_current()
+        else:                               #이미 채점이 되어있으면 다음 단어로 이동
+            self.next_word()
