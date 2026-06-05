@@ -52,6 +52,13 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
+        if self.total > 0 and self.total >= 50:
+            self.feedback_var.set("모든 문제를 풀었습니다!")
+            self.check_button.state(["disabled"])
+            if self.wrong_list:
+                self.retry_bin.state(["!disabled"])
+            return
+
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
@@ -59,7 +66,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
-
+        
     def check_current(self) -> None:
         if self.current is None or self.checked:
             return
