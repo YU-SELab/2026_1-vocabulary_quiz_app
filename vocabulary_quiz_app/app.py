@@ -78,7 +78,7 @@ class VocabularyQuizApp:
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
         
-        def retry_wrong(self) -> None:
+    def retry_wrong(self) -> None:
             if len(self.wrong_list) == 0:
                 return
             self.words = list(self.wrong_list)
