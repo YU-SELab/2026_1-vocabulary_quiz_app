@@ -27,6 +27,8 @@ class VocabularyQuizApp:
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        self.accuracy_var = tk.StringVar(value = "정답률: 0.0%")
+        ttk.Label(root, textvariable=self.accuracy_var, font=("NanumGothic",14)).pack(pady=4)
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
@@ -68,4 +70,5 @@ class VocabularyQuizApp:
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
+        self.accuracy_var.set(f"정답률: {(self.score/ self.total)*100:.1f}%")
         self.check_button.state(["disabled"])
