@@ -5,7 +5,7 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word, add_wrong, reset_wrong
 
 
 class VocabularyQuizApp:
@@ -16,6 +16,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.wrong_list = []
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -41,6 +42,9 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
+        self.retry_bin = ttk.Button(buttons, text = "틀린단어 재시험", command = self.retry_wrong)
+        self.retry_bin.pack(side = tk.LEFT, padx = 6)
+        self.retry_bin.state(["disabled"])
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -48,6 +52,13 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
+        if self.total > 0 and self.total >= 50:
+            self.feedback_var.set("모든 문제를 풀었습니다!")
+            self.check_button.state(["disabled"])
+            if self.wrong_list:
+                self.retry_bin.state(["!disabled"])
+            return
+
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
@@ -55,7 +66,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
-
+        
     def check_current(self) -> None:
         if self.current is None or self.checked:
             return
@@ -67,5 +78,20 @@ class VocabularyQuizApp:
             self.feedback_var.set("정답입니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            
+            add_wrong(self.wrong_list, self.current)
+            self.retry_bin.state(["disabled"])
+            
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+        
+    def retry_wrong(self) -> None:
+            if len(self.wrong_list) == 0:
+                return
+            self.words = list(self.wrong_list)
+            reset_wrong(self.wrong_list)
+            self.score = 0
+            self.total = 0
+            self.score_var.set("Score: 0/0")
+            self.retry_bin.state(["disabled"])
+            self.next_word()
