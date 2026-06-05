@@ -5,6 +5,8 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
+import webbrowser # URL을 열기 위해 webbrowser를 import
+
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
 
@@ -21,7 +23,8 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        # 버튼 추가를 위한 공간 확장
+        root.geometry("420x320") 
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -44,6 +47,10 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
+
+        #버그 제보 버튼 생성
+        self.bug_button = ttk.Button(root, text = "버그 제보하기", command=self.report_bug)
+        self.bug_button.pack(pady=(10,0))
 
         self.next_word()
 
@@ -69,3 +76,9 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    #버그 제보 메서드 구현
+    def report_bug(self) -> None:
+        url = "https://github.com/YU-SELab/2026_1-vocabulary_quiz_app"
+        print(f"[버그 제보] 아래 링크로 이동합니다\n{url}")
+        webbrowser.open(url)
