@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from logging import root
 import random
 import tkinter as tk
 
@@ -32,15 +33,22 @@ class VocabularyQuizApp:
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
+        #단어 추가 기능
+        ttk.Label(root, text="새 영단어").pack()
+        self.new_term_entry = ttk.Entry(root)
+        self.new_term_entry.pack(pady=2)
+        ttk.Label(root, text="뜻").pack()
+        self.new_meaning_entry = ttk.Entry(root)
+        self.new_meaning_entry.pack(pady=2)
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
 
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
-        ttk.Button(buttons, text="다음", command=self.next_word).pack(
-            side=tk.LEFT, padx=6
-        )
+        ttk.Button(buttons, text="다음", command=self.next_word).pack(side=tk.LEFT, padx=6)
+        #단어 추가 기능 버튼
+        ttk.Button(buttons, text="단어 추가", command=self.add_word).pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -69,3 +77,23 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    #단어 추가 기능 함수
+    def add_word(self) -> None:
+        term = self.new_term_entry.get().strip()
+        meaning = self.new_meaning_entry.get().strip()
+
+        if not term or not meaning:
+            self.feedback_var.set("단어와 뜻을 모두 입력하세요.")
+            return
+
+        self.words.append(
+            Word(term=term, meaning=meaning)
+        )
+
+        self.feedback_var.set(
+            f"'{term}' 단어가 추가되었습니다."
+        )
+
+        self.new_term_entry.delete(0, tk.END)
+        self.new_meaning_entry.delete(0, tk.END)
