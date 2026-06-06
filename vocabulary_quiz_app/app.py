@@ -7,6 +7,10 @@ import tkinter as tk
 from tkinter import ttk, font
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+#단어 추가 기능을 위해 WORDS_FILE 경로 설정
+from pathlib import Path
+
+WORDS_FILE = Path(__file__).parent.parent / "words.txt"
 
 
 class VocabularyQuizApp:
@@ -22,7 +26,7 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("500x400")#UI 크기 증가
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -80,16 +84,25 @@ class VocabularyQuizApp:
 
     #단어 추가 기능 함수
     def add_word(self) -> None:
+        print("add_word 실행")
         term = self.new_term_entry.get().strip()
         meaning = self.new_meaning_entry.get().strip()
 
         if not term or not meaning:
             self.feedback_var.set("단어와 뜻을 모두 입력하세요.")
             return
+        
+        #단어 중복 체크
+        for word in self.words:
+            if word.term.lower() == term.lower():
+                self.feedback_var.set("이미 존재하는 단어입니다.")
+                return
 
         self.words.append(
             Word(term=term, meaning=meaning)
         )
+        #단어 추가 후 저장을 위한 기능
+        self.save_word(term, meaning)
 
         self.feedback_var.set(
             f"'{term}' 단어가 추가되었습니다."
@@ -97,3 +110,8 @@ class VocabularyQuizApp:
 
         self.new_term_entry.delete(0, tk.END)
         self.new_meaning_entry.delete(0, tk.END)
+
+    #words.txt 파일에 새로운 단어를 저장하는 함수 호출
+    def save_word(self, term: str, meaning: str) -> None: 
+        with open(WORDS_FILE,"a", encoding="utf-8") as f:
+            f.write(f"{term},{meaning}\n")
