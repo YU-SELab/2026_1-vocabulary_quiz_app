@@ -7,6 +7,7 @@ from tkinter import ttk, font
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
+TIME_LIMIT = 7
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
@@ -47,6 +48,47 @@ class VocabularyQuizApp:
 
         self.next_word()
 
+    def _on_enter(self) -> None:
+        if self.checked:
+            self.next_word()
+        else:
+            self.check_current()
+
+    def _cancel_timer(self) -> None:
+        if self._timer_job is not None:
+            self.root.after_cancel(self._timer_job)
+            self._timer_job = None
+
+    def _start_timer(self) -> None:
+        self._cancel_timer()
+        self.time_left = TIME_LIMIT
+        self.timer_var.set(f"남은 시간: {self.time_left}초")
+        self.timer_label.configure(foreground="black")
+        self._timer_job = self.root.after(1000, self._tick)
+
+    def _tick(self) -> None:
+        self.time_left -= 1
+        if self.time_left <= 0:
+            self.timer_var.set("시간 종료!")
+            self._timer_job = None
+            self._on_timeout()
+            return
+        self.timer_var.set(f"남은 시간: {self.time_left}초")
+        if self.time_left <= 3:
+            self.timer_label.configure(foreground="red")
+        self._timer_job = self.root.after(1000, self._tick)
+
+    def _on_timeout(self) -> None:
+        """제한 시간 초과 시 자동 오답 처리."""
+        if self.current is None or self.checked:
+            return
+        self.checked = True
+        self.total += 1
+        self.feedback_var.set(f"시간 초과! 정답: {self.current.meaning}")
+        self.score_var.set(f"Score: {self.score}/{self.total}")
+        self.check_button.state(["disabled"])
+
+
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
@@ -69,3 +111,4 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
