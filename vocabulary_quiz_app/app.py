@@ -69,3 +69,7 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+        correct_rate = (self.score / self.total) * 100 if self.total > 0 else 0.0
+        self.score_var.set(f"Score: {self.score}/{self.total} (정답률: {correct_rate:.1f}%)")
+        self.check_button.state(["disabled"])
