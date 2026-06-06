@@ -19,6 +19,7 @@ class VocabularyQuizApp:
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
+        self.incorrect_words: list[Word] = []       #틀린 단어들을 저장하는 리스트
 
         root.title("Vocabulary Quiz")
         root.geometry("420x280")
@@ -41,6 +42,10 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
+
+        #오답 풀기 버튼을 배치
+        self.retry_button = ttk.Button(buttons, text="오답 풀기", command=self.retry_incorrect_words)
+        self.retry_button.pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -67,5 +72,24 @@ class VocabularyQuizApp:
             self.feedback_var.set("정답입니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            #틀린 단어를 self.incorrect_words에 넣기
+            if self.current not in self.incorrect_words:
+                self.incorrect_words.append(self.current)
+
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    #틀린 문제들만 모아 퀴즈를 시작하는 메서드 추가
+    def retry_incorrect_words(self) -> None:
+        if not self.incorrect_words:
+            self.feedback_var.set("틀린 문제가 없습니다, 축하드려요!")
+            return
+        #출제 단어를 틀렸던 단어들로 교체 후, 스코어 리셋
+        self.words = list(self.incorrect_words)     #오답 목록을 새 복사본으로 복사
+        self.incorrect_words = []       #새로운 오답으 받기 위해 비워두기
+        self.score = 0
+        self.total = 0
+        self.score_var.set("Score: 0/0")
+        self.feedback_var.set("오답 노트 퀴즈를 시작합니다!")
+        #첫 문제 출제
+        self.next_word()
