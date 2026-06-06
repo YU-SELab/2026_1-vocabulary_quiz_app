@@ -17,6 +17,8 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
 
+        self.wrong_counts: dict[str, int] = {word.term: 0 for word in words}
+
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
@@ -49,7 +51,10 @@ class VocabularyQuizApp:
 
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
-        self.word_var.set(self.current.term)
+        
+        count = self.wrong_counts.get(self.current.term, 0)
+        self.word_var.set(f"{self.current.term} (오답: {count}회)")
+        
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
         self.checked = False
@@ -66,6 +71,8 @@ class VocabularyQuizApp:
             self.score += 1
             self.feedback_var.set("정답입니다!")
         else:
+            self.wrong_counts[self.current.term] += 1
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
