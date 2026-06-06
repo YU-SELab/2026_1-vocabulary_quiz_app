@@ -9,6 +9,7 @@ from dataclasses import dataclass
 class Word:
     term: str
     meaning: str
+    pronunciation: str     #발음 추가
 
 
 def normalize_answer(text: str) -> str:

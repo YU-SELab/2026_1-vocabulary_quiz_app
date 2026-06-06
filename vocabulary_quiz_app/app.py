@@ -25,12 +25,14 @@ class VocabularyQuizApp:
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
+        self.pronunciation_var = tk.StringVar(value="") # 발음 변수 추가
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
-
+        
+        ttk.Label(root, textvariable=self.pronunciation_var, font=("NanumGothic", 12)).pack() # 발음 표시
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
 
@@ -50,6 +52,7 @@ class VocabularyQuizApp:
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
+        self.pronunciation_var.set(self.current.pronunciation) #발음 추가
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
         self.checked = False
