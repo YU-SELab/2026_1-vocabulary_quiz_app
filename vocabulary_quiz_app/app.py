@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import os
+import subprocess
+from pathlib import Path
+
 import random
 import tkinter as tk
 
@@ -65,7 +69,34 @@ class VocabularyQuizApp:
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("정답입니다!")
+            try:
+                play_correct_sound()
+            except Exception:
+                pass
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            try:
+                play_incorrect_sound()
+            except Exception:
+                pass
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+
+def play_sound(filename: str, non_blocking: bool = True) -> None:
+    sound_path = Path(__file__).parent / "assets" / filename
+    if not sound_path.exists():
+        print(f"오디오 파일을 찾을 수 없습니다: {sound_path}")
+        return
+    if non_blocking:
+        subprocess.Popen(["afplay", str(sound_path)])
+    else:
+        subprocess.run(["afplay", str(sound_path)])
+
+
+def play_correct_sound(non_blocking: bool = True) -> None:
+    play_sound("01_정답입니다.wav", non_blocking=non_blocking)
+
+
+def play_incorrect_sound(non_blocking: bool = True) -> None:
+    play_sound("01_오답입니다.wav", non_blocking=non_blocking)
