@@ -19,8 +19,9 @@ def check_answer(word: Word, user_input: str) -> bool:
     return normalize_answer(user_input) == normalize_answer(word.meaning)
 
 
-def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
+def draw_word(words: list[Word], rng: random.Random | None = None, exclude: Word | None = None) -> Word:
     if not words:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
-    return chooser.choice(words)
+    candidates = [w for w in words if w != exclude]
+    return chooser.choice(candidates)
