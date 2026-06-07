@@ -69,3 +69,24 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+def show_wrong_answers(self) -> None:
+    window = tk.Toplevel()
+    window.title("오답노트")
+    window.geometry("500x300")
+
+    text = tk.Text(window, font=("NanumGothic", 11))
+    text.pack(fill="both", expand=True)
+
+    if not self.wrong_answers:
+        text.insert(tk.END, "오답이 없습니다.")
+    else:
+        for idx, item in enumerate(self.wrong_answers, start=1):
+            text.insert(
+                tk.END,
+                f"{idx}. {item['english']}\n"
+                f"   입력한 답: {item['user']}\n"
+                f"   정답: {item['correct']}\n\n"
+            )
+
+    text.config(state="disabled")
