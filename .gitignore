@@ -183,5 +183,7 @@ docker-compose.yml
 Dockerfile
 .guide
 
+study_memos.json
+
 
 
