@@ -9,6 +9,7 @@ from dataclasses import dataclass
 class Word:
     term: str
     meaning: str
+    difficulty: str = "Easy"
 
 
 def normalize_answer(text: str) -> str:
@@ -24,3 +25,9 @@ def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
     return chooser.choice(words)
+
+# 난이도별 필터링 함수 추가
+def filter_words_by_difficulty(words: list[Word], difficulty: str) -> list[Word]:
+    if difficulty == "All":
+        return words
+    return [w for w in words if w.difficulty == difficulty]
