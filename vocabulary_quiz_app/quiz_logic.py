@@ -19,6 +19,11 @@ def check_answer(word: Word, user_input: str) -> bool:
     return normalize_answer(user_input) == normalize_answer(word.meaning)
 
 
+def remember_wrong_word(wrong_words: list[Word], word: Word) -> None:
+    if word not in wrong_words:
+        wrong_words.append(word)
+
+
 def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
     if not words:
         raise ValueError("Word list is empty")
