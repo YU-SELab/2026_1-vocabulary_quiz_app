@@ -10,7 +10,7 @@ from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
-        self.words = words
+        self.words = list(words)
         self.rng = random.Random()
         self.current: Word | None = None
         self.checked = False
@@ -38,16 +38,27 @@ class VocabularyQuizApp:
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
-        ttk.Button(buttons, text="다음", command=self.next_word).pack(
-            side=tk.LEFT, padx=6
-        )
+        self.next_button = ttk.Button(buttons, text="다음", command=self.next_word)
+        self.next_button.pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
         self.next_word()
 
+        
+
     def next_word(self) -> None:
+        if not self.words:
+            self.word_var.set("퀴즈 종료")
+            self.answer_entry.delete(0, tk.END)
+            
+            self.answer_entry.state(["disabled"])  
+            self.check_button.state(["disabled"])  
+            self.next_button.state(["disabled"])   
+            
+            self.feedback_var.set(f"결과: '{self.score}/{self.total}'")
+            return
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
