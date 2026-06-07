@@ -9,6 +9,7 @@ from dataclasses import dataclass
 class Word:
     term: str
     meaning: str
+    difficulty: str = "easy"  # 기본값: easy
 
 
 def normalize_answer(text: str) -> str:
