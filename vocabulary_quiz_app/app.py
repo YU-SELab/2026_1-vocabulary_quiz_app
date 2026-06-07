@@ -17,6 +17,11 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
 
+
+        self.incorrect_words: list[Word] = []
+        self.review_pool: list[Word] = []
+        self.is_review_mode = False  #
+
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
@@ -42,16 +47,43 @@ class VocabularyQuizApp:
             side=tk.LEFT, padx=6
         )
 
+
+        self.review_button = ttk.Button(
+            buttons, text="오답 복습", command=self.start_review, state=["disabled"]
+        )
+        self.review_button.pack(side=tk.LEFT, padx=6)
+
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
         self.next_word()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
-        self.word_var.set(self.current.term)
+        if self.is_review_mode:
+            if not self.review_pool:
+                self.is_review_mode = False
+                self.feedback_var.set("🎉 오답 복습 완료, 일반 모드로 돌아갑니다.")
+                self.score_var.set(f"Score: {self.score}/{self.total}")
+                if self.incorrect_words:
+                    self.review_button.state(["!disabled"])
+                else:
+                    self.review_button.state(["disabled"])
+                self.current = draw_word(self.words, self.rng)
+            else:
+                self.current = draw_word(self.review_pool, self.rng)
+        else:
+            self.current = draw_word(self.words, self.rng)
+
+        if self.is_review_mode and self.current:
+            self.word_var.set(f"[복습] {self.current.term}")
+        else:
+            self.word_var.set(self.current.term if self.current else "")
+
         self.answer_entry.delete(0, tk.END)
-        self.feedback_var.set("")
+        if not self.is_review_mode or self.review_pool:
+            self.feedback_var.set(
+                "복습 진행" if self.is_review_mode else ""
+            )
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
@@ -60,12 +92,37 @@ class VocabularyQuizApp:
         if self.current is None or self.checked:
             return
         self.checked = True
-        self.total += 1
-        user_input = self.answer_entry.get()
+        user_input = self.answer_entry.get().strip()
+
         if check_answer(self.current, user_input):
-            self.score += 1
-            self.feedback_var.set("정답입니다!")
+            if not self.is_review_mode:
+                self.score += 1
+            self.feedback_var.set("정답")
+            if self.is_review_mode and self.current in self.review_pool:
+                self.review_pool.remove(self.current)
         else:
-            self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
-        self.score_var.set(f"Score: {self.score}/{self.total}")
+            self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning} ❌")
+            if self.current not in self.incorrect_words:
+                self.incorrect_words.append(self.current)
+
+        if not self.is_review_mode:
+            self.total += 1
+            self.score_var.set(f"Score: {self.score}/{self.total}")
+            if self.incorrect_words:
+                self.review_button.state(["!disabled"])
+        else:
+            self.score_var.set(f"복습 남은 단어: {len(self.review_pool)}개")
+
         self.check_button.state(["disabled"])
+
+    def start_review(self) -> None:
+        if not self.incorrect_words:
+            return
+
+        self.is_review_mode = True
+        self.review_pool = list(self.incorrect_words)
+        self.incorrect_words = []
+
+        self.review_button.state(["disabled"])  
+        self.feedback_var.set("📖 오답 복습 시작")
+        self.next_word()
