@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import tkinter as tk
 
-from vocabulary_quiz_app.app import VocabularyQuizApp
-from vocabulary_quiz_app.data import WORDS
+from app import VocabularyQuizApp
+from data import WORDS
 
 
 def main() -> int:
