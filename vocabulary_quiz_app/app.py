@@ -48,7 +48,7 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+        self.current = draw_word(self.words, self.rng, exclude=self.current)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
