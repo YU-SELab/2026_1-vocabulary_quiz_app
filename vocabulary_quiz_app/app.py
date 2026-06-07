@@ -33,14 +33,18 @@ class VocabularyQuizApp:
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
+        
+        # 입력창에서 엔터(<Return>) 키를 누르면 채점하는 함수를 실행하도록 바인딩
+        self.answer_entry.bind("<Return>", lambda event: self.check_current())
 
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
-        ttk.Button(buttons, text="다음", command=self.next_word).pack(
-            side=tk.LEFT, padx=6
-        )
+        
+        # '다음' 버튼에도 엔터 키를 바인딩하기 위해 변수로 분리
+        self.next_button = ttk.Button(buttons, text="다음", command=self.next_word)
+        self.next_button.pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -54,6 +58,9 @@ class VocabularyQuizApp:
         self.feedback_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
+        
+        #  '다음' 단어로 넘어오면 다시 입력창에 엔터 키를 바인딩하고 포커스를 줌
+        self.answer_entry.bind("<Return>", lambda event: self.check_current())
         self.answer_entry.focus()
 
     def check_current(self) -> None:
@@ -69,3 +76,6 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+        
+        # 채점이 끝난 후 엔터를 한 번 더 누르면 '다음' 단어로 넘어가도록 바인딩을 변경합니다.
+        self.answer_entry.bind("<Return>", lambda event: self.next_word())
