@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 import tkinter as tk
+from datetime import date
 from tkinter import font, messagebox, ttk
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
@@ -17,21 +18,26 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
 
+        # --- [ 출석체크 관련 변수 ] ---
+        self.attendance_days = 0
+        self.last_attendance_date: date | None = None
+
         # 기본 폰트 설정
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz & Manager")
-        # 단어 관리 영역이 추가되므로 세로 창 크기를 조금 늘렸습니다 (280 -> 520)
-        root.geometry("450x520")
+        # 출석체크 영역이 추가되므로 세로 창 크기를 조금 더 늘렸습니다 (520 -> 610)
+        root.geometry("450x610")
         root.resizable(False, False)
 
         # 변수 초기화
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        self.attendance_var = tk.StringVar(value="현재 0일 연속 출석 중! 🔥")
 
-        # ================= [ 1. 퀴즈 영역 (기존 기능) ] =================
+        # ================= [ 1. 퀴즈 영역 ] =================
         quiz_frame = ttk.LabelFrame(root, text=" 퀴즈 플레이어 ", padding=10)
         quiz_frame.pack(fill="x", padx=15, pady=10)
 
@@ -56,7 +62,15 @@ class VocabularyQuizApp:
         ttk.Label(quiz_frame, textvariable=self.feedback_var).pack(pady=4)
         ttk.Label(quiz_frame, textvariable=self.score_var).pack(pady=2)
 
-        # ================= [ 2. 단어 관리 영역 (신규 기능) ] =================
+        # ================= [ 2. 신규: 출석체크 영역 ] =================
+        attendance_frame = ttk.LabelFrame(root, text=" 📅 출석체크 ", padding=10)
+        attendance_frame.pack(fill="x", padx=15, pady=(0, 10))
+
+        ttk.Label(attendance_frame, textvariable=self.attendance_var, font=("NanumGothic", 11, "bold")).pack(side=tk.LEFT, padx=5)
+        self.attend_button = ttk.Button(attendance_frame, text="오늘의 출석하기", command=self.mark_attendance)
+        self.attend_button.pack(side=tk.RIGHT, padx=5)
+
+        # ================= [ 3. 단어 관리 영역 ] =================
         manager_frame = ttk.LabelFrame(root, text=" 단어 추가 및 삭제 ", padding=10)
         manager_frame.pack(fill="both", expand=True, padx=15, pady=(0, 15))
 
@@ -81,7 +95,7 @@ class VocabularyQuizApp:
         list_frame.pack(fill="both", expand=True, pady=5)
 
         # 단어 목록을 보여줄 리스트박스
-        self.word_listbox = tk.Listbox(list_frame, height=6, font=("NanumGothic", 10))
+        self.word_listbox = tk.Listbox(list_frame, height=5, font=("NanumGothic", 10))
         self.word_listbox.pack(side=tk.LEFT, fill="both", expand=True)
 
         # 스크롤바 연결
@@ -124,7 +138,31 @@ class VocabularyQuizApp:
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
 
-    # ------------------ [ 신규 추가 관리 메서드 ] ------------------
+    # ------------------ [ 신규 추가: 출석체크 메서드 ] ------------------
+    def mark_attendance(self) -> None:
+        """오늘 날짜로 출석을 체크하고 연속 출석일수를 계산합니다."""
+        today = date.today()
+
+        # 이미 오늘 출석을 한 경우
+        if self.last_attendance_date == today:
+            messagebox.showinfo("출석 완료", "오늘은 이미 출석 체크를 하셨습니다! 🎈")
+            return
+
+        # 마지막 출석일이 어제인 경우 -> 연속 출석일 증가
+        if self.last_attendance_date and (today - self.last_attendance_date).days == 1:
+            self.attendance_days += 1
+        else:
+            # 처음 출석하거나, 하루 이상 거른 경우 -> 1일로 초기화
+            self.attendance_days = 1
+
+        self.last_attendance_date = today
+        self.attendance_var.set(f"현재 {self.attendance_days}일 연속 출석 중! 🔥")
+        
+        # UI 버튼 비활성화 및 칭찬 메시지
+        self.attend_button.state(["disabled"])
+        messagebox.showinfo("출석 성공", f"오늘의 출석이 완료되었습니다!\n{self.attendance_days}일째 열공 중 👏")
+
+    # ------------------ [ 기존 단어 관리 메서드 ] ------------------
     def update_word_listbox(self) -> None:
         """현재 단어장 목록을 UI 리스트박스에 갱신합니다."""
         self.word_listbox.delete(0, tk.END)
@@ -140,21 +178,17 @@ class VocabularyQuizApp:
             messagebox.showwarning("입력 오류", "단어와 뜻을 모두 입력해주세요.")
             return
 
-        # 중복 단어 검사 (선택 사항)
         if any(w.term.lower() == term.lower() for w in self.words):
-            messagebox.showwarning("중복 오류", "이미 존재하느 단어입니다.")
+            messagebox.showwarning("중복 오류", "이미 존재하는 단어입니다.")
             return
 
-        # 새 Word 객체 생성 후 리스트에 주입
         new_word = Word(term=term, meaning=meaning)
         self.words.append(new_word)
 
-        # UI 반영 및 입력창 초기화
         self.update_word_listbox()
         self.new_term_entry.delete(0, tk.END)
         self.new_meaning_entry.delete(0, tk.END)
         
-        # 만약 단어장이 비어있다가 처음 추가된 경우라면 바로 퀴즈 활성화
         if len(self.words) == 1:
             self.next_word()
 
@@ -167,11 +201,9 @@ class VocabularyQuizApp:
             return
 
         idx = selected_index[0]
-        deleted_word = self.words.pop(idx) # 리스트에서 빼기
+        deleted_word = self.words.pop(idx)
 
-        # UI 리스트박스 갱신
         self.update_word_listbox()
 
-        # 만약 삭제한 단어가 현재 출제된 문제였다면 다음 문제로 패스
         if self.current and self.current.term == deleted_word.term:
             self.next_word()
