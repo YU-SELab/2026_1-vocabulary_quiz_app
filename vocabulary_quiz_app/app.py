@@ -33,6 +33,10 @@ class VocabularyQuizApp:
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
+        self.answer_entry.bind(
+            "<Return>",
+           lambda event: self.check_current()
+       )
 
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
@@ -51,7 +55,7 @@ class VocabularyQuizApp:
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
-        self.feedback_var.set("")
+        self.feedback_var.set(f"힌트: {self.current.meaning[0]}")
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
