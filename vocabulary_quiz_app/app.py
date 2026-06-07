@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 import tkinter as tk
 
-from tkinter import ttk, font
+from tkinter import ttk, font, messagebox, filedialog
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
@@ -16,12 +16,13 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.incorrect_words: list[Word] = [] 
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x340") 
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -41,6 +42,8 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
+
+        ttk.Button(root, text="📝 오답노트 파일 저장", command=self.save_incorrect_note).pack(pady=4)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -67,5 +70,41 @@ class VocabularyQuizApp:
             self.feedback_var.set("정답입니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            self.incorrect_words.append(self.current) 
+            
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    def save_incorrect_note(self) -> None:
+        if not self.incorrect_words:
+            messagebox.showinfo("알림", "💯 틀린 단어가 없습니다! 오답노트가 생성되지 않습니다.")
+            return
+
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".txt",
+            filetypes=[("Text Files", "*.txt"), ("All Files", "*.*")],
+            initialfile="incorrect_vocabulary_note.txt",
+            title="오답노트를 저장할 위치를 선택하세요"
+        )
+
+        if file_path:
+            try:
+                with open(file_path, "w", encoding="utf-8") as file:
+                    file.write("========= ❌ 단어 퀴즈 오답노트 =========\n")
+                    file.write(f"📊 현재 학습 성적: {self.score}점 / {self.total}문제 중\n\n")
+                    
+                    # set() 대신 안전하게 중복을 제거하는 로직으로 변경했습니다.
+                    unique_failures = []
+                    for word in self.incorrect_words:
+                        if word not in unique_failures:
+                            unique_failures.append(word)
+
+                    for idx, word in enumerate(unique_failures, 1):
+                        file.write(f"{idx}. 영단어: {word.term:<15} | 💡 뜻: {word.meaning}\n")
+                        
+                    file.write("\n=========================================\n")
+                    file.write("🔥 다음 테스트에서는 꼭 만점을 받아보세요! 🔥\n")
+                    
+                messagebox.showinfo("성공", "💾 오답노트가 지정된 경로에 성공적으로 저장되었습니다.")
+            except Exception as e:
+                messagebox.showerror("오류", f"📁 파일 저장 중 에러가 발생했습니다: {e}")
