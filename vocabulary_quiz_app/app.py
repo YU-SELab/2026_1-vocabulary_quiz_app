@@ -11,6 +11,7 @@ from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
         self.words = words
+        self.words_pool = list(words)
         self.rng = random.Random()
         self.current: Word | None = None
         self.checked = False
@@ -48,7 +49,10 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+        if not self.words_pool:
+            self.words_pool = list(self.words)
+        self.current = draw_word(self.words_pool, self.rng)
+        self.words_pool.remove(self.current)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
