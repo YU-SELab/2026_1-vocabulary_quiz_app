@@ -5,7 +5,7 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from quiz_logic import Word, check_answer, draw_word
 
 
 class VocabularyQuizApp:
@@ -14,8 +14,9 @@ class VocabularyQuizApp:
         self.rng = random.Random()
         self.current: Word | None = None
         self.checked = False
-        self.score = 0
+        self.score = 0.0
         self.total = 0
+        self.hint_used = False
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -38,6 +39,10 @@ class VocabularyQuizApp:
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
+
+        self.hint_button = ttk.Button(buttons, text="힌트보기", command=self.show_hint)
+        self.hint_button.pack(side=tk.LEFT, padx=6)
+
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
@@ -47,6 +52,18 @@ class VocabularyQuizApp:
 
         self.next_word()
 
+    def show_hint(self) -> None:
+        if self.current is None or self.checked or self.hint_used:
+            return
+        self.hint_used = True
+        hint_length = len(self.current.meaning)
+        first_char = self.current.meaning[0]
+        
+        # 첫 글자와 총 글자 수를 화면에 표시
+        self.feedback_var.set(f"💡 힌트: 첫 글자 '{first_char}', 총 {hint_length}글자")
+        self.hint_button.state(["disabled"])  # 힌트를 보면 버튼 비활성화
+
+
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
@@ -54,6 +71,10 @@ class VocabularyQuizApp:
         self.feedback_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
+        
+        self.hint_used = False
+        self.hint_button.state(["!disabled"])
+        
         self.answer_entry.focus()
 
     def check_current(self) -> None:
@@ -63,8 +84,9 @@ class VocabularyQuizApp:
         self.total += 1
         user_input = self.answer_entry.get()
         if check_answer(self.current, user_input):
-            self.score += 1
-            self.feedback_var.set("정답입니다!")
+            earned = 0.5 if self.hint_used else 1.0
+            self.score += earned
+            self.feedback_var.set(f"정답입니다! (+{earned}점)")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
