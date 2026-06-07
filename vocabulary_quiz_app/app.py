@@ -60,7 +60,7 @@ class VocabularyQuizApp:
         self.check_button.state(["!disabled"])
         
         #  '다음' 단어로 넘어오면 다시 입력창에 엔터 키를 바인딩하고 포커스를 줍니다.
-        self.answer_entry.bind("<Return>", self.check_current())
+        self.answer_entry.bind("<Return>", self.check_current)
         self.answer_entry.focus()
 
     def check_current(self) -> None:
