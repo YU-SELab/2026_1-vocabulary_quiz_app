@@ -58,19 +58,15 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
-    word_pool = (
-        self.session.get_unique_wrong_words()
-        if self.review_mode
-        else self.words
-    )
-    if not word_pool:
-        if self.review_mode:
-            self.review_mode = False
-            self.mode_var.set("")
-            self.feedback_var.set("✅ 오답 복습 완료!")
-            self.word_var.set("")
-            self.answer_entry.delete(0, tk.END)
-        return
+        word_pool = self.session.get_unique_wrong_words() if self.review_mode else self.words
+        if not word_pool:
+            if self.review_mode:
+                self.review_mode = False
+                self.mode_var.set("")
+                self.feedback_var.set("✅ 오답 복습 완료!")
+                self.word_var.set("")
+                self.answer_entry.delete(0, tk.END)
+            return
         self.current = draw_word(word_pool, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
