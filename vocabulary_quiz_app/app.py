@@ -1,17 +1,20 @@
 from __future__ import annotations
 
 import random
+import time
 import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.quiz_logic import Word, check_answer
+from vocabulary_quiz_app.srs import Scheduler, grade_answer
 
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
         self.words = words
         self.rng = random.Random()
+        self.scheduler = Scheduler(words, rng=self.rng)
         self.current: Word | None = None
         self.checked = False
         self.score = 0
@@ -48,7 +51,7 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+        self.current = self.scheduler.next_word(time.time())
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
@@ -62,10 +65,12 @@ class VocabularyQuizApp:
         self.checked = True
         self.total += 1
         user_input = self.answer_entry.get()
-        if check_answer(self.current, user_input):
+        correct = check_answer(self.current, user_input)
+        if correct:
             self.score += 1
             self.feedback_var.set("정답입니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+        self.scheduler.record(self.current, grade_answer(correct), time.time())
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])

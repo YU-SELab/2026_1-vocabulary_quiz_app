@@ -29,12 +29,23 @@ flowchart LR
 
 ## ✨ Features
 
-- 랜덤 영어 단어 표시
+- SM-2 간격 반복 기반 출제 (자주 틀리는 단어는 더 자주, 잘 맞히는 단어는 점점 드물게)
 - 한국어 뜻 입력
 - 입력한 답안 즉시 채점
 - 정답/오답 피드백 표시
 - 점수 누적 표시
 - 다음 단어로 이동
+
+### 🧠 간격 반복(Spaced Repetition)
+
+Anki 가 쓰는 **SM-2(SuperMemo-2)** 알고리즘을 [`srs.py`](vocabulary_quiz_app/srs.py)
+에 순수 로직으로 구현했습니다. 단어마다 난이도 계수(`easiness`)와 다음 복습 시점
+(`due`)을 매기고, 채점 결과에 따라 복습 간격을 `1일 → 6일 → round(간격 × easiness)`
+순으로 늘립니다. 틀리면 간격이 1일로 리셋되어 더 빨리 다시 출제됩니다.
+
+시간은 호출자가 주입하는 구조라 로직이 시계에 의존하지 않고, 테스트에서 시점을
+자유롭게 통제할 수 있습니다. `Scheduler.export_states()` / `from_export()` 로 학습
+상태를 직렬화할 수 있어 추후 학습 기록 저장으로 확장하기 쉽습니다.
 
 ## 🚀 Quick Start
 
@@ -60,8 +71,9 @@ pytest -q
 vocabulary_quiz_app/
 ├─ app.py        # Tkinter GUI 앱
 ├─ data.py       # 기본 단어 목록
-├─ quiz_logic.py # 단어 선택 및 채점 로직
-└─ __main__.py   # python -m 실행 진입점
+├─ quiz_logic.py # 단어/채점 로직
+├─ srs.py        # SM-2 간격 반복 스케줄링 엔진
+└─ main.py       # python -m 실행 진입점
 ```
 
 ## 🗺️ Roadmap
@@ -71,7 +83,7 @@ Vocabulary Quiz App은 기본적인 단어 퀴즈 흐름을 구현한 상태입�
 
 - 단어 난이도 선택
 - 카테고리별 단어장
-- 틀린 단어 복습 모드
+- ~~틀린 단어 복습 모드~~ → SM-2 간격 반복으로 구현 ✅
 - 단어 추가, 수정, 삭제 UI
 - 예문 표시
 - 발음 또는 발음 기호 표시
