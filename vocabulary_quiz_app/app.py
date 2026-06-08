@@ -34,6 +34,11 @@ class VocabularyQuizApp:
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
 
+        self.answer_entry.bind(
+            "<Return>",
+            lambda event: self.check_current()
+        )
+
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
@@ -55,6 +60,18 @@ class VocabularyQuizApp:
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
+
+    def shuffle_word(self, word):
+        word_list = list(word)
+        random.shuffle(word_list)
+        return "".join(word_list)
+
+    def set_new_question(self, word):
+        self.current_answer = word
+        shuffled = self.shuffle_word(word)
+
+        print(f"Unscramble the word: {shuffled}")
+
 
     def check_current(self) -> None:
         if self.current is None or self.checked:
