@@ -69,3 +69,10 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+def get_wrong_words(words: list[Word], user_history: list[tuple[Word, bool]]) -> list[Word]:
+    wrong_words = []
+    for word, is_correct in user_history:
+        if not is_correct:
+            wrong_words.append(word)
+    return wrong_words
