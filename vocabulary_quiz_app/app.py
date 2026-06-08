@@ -45,6 +45,8 @@ class VocabularyQuizApp:
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
+        self.answer_entry.bind("<Return>", self.on_enter_pressed)
+
         self.next_word()
 
     def next_word(self) -> None:
@@ -69,3 +71,12 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+        def on_enter_pressed(self, event) -> None:
+            if self.current is None:
+                return
+            
+            if self.checked == False:
+                self.check_current()
+            else:
+                self.next_word()
