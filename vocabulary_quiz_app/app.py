@@ -10,12 +10,14 @@ from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
+        self.wait = root
         self.words = words
         self.rng = random.Random()
         self.current: Word | None = None
         self.checked = False
         self.score = 0
         self.total = 0
+        self.after_id: str | None = None
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -42,26 +44,38 @@ class VocabularyQuizApp:
             side=tk.LEFT, padx=6
         )
 
+        #엔터키입력시 채점
+        self.answer_entry.bind("<Return>", self.check_current)
+
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
         self.next_word()
 
     def next_word(self) -> None:
+        #3초 기다림 오작동 방지
+        if self.after_id is not None:
+            self.wait.after_cancel(self.after_id)
+            self.after_id = None
+        
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
+        #입력 활성화
+        self.answer_entry.state(["!disabled"])
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
 
-    def check_current(self) -> None:
+    def check_current(self, occur: tk.Event | None = None) -> None:
         if self.current is None or self.checked:
             return
         self.checked = True
         self.total += 1
         user_input = self.answer_entry.get()
+        #다음 영단어까지 입력 비활성화
+        self.answer_entry.state(["disabled"])
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("정답입니다!")
@@ -69,3 +83,6 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+        #채점결과 3초 기다린후 다음 영단어 실행
+        if occur is not None:
+            self.wait.after(3000, self.next_word)
