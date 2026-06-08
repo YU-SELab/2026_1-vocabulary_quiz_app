@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 import tkinter as tk
 
-from tkinter import ttk, font
+from tkinter import ttk, font, messagebox
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
@@ -65,6 +65,8 @@ class VocabularyQuizApp:
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("정답입니다!")
+            if self.score == 5:
+                messagebox.showinfo("축하합니다!", "벌써 5문제나 맞추셨네요! 대단합니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
