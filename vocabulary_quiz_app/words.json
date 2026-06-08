@@ -1,0 +1,42 @@
+[
+  {
+    "term": "apple",
+    "meaning": "사과"
+  },
+  {
+    "term": "book",
+    "meaning": "책"
+  },
+  {
+    "term": "chair",
+    "meaning": "의자"
+  },
+  {
+    "term": "door",
+    "meaning": "문"
+  },
+  {
+    "term": "flower",
+    "meaning": "꽃"
+  },
+  {
+    "term": "friend",
+    "meaning": "친구"
+  },
+  {
+    "term": "music",
+    "meaning": "음악"
+  },
+  {
+    "term": "school",
+    "meaning": "학교"
+  },
+  {
+    "term": "summer",
+    "meaning": "여름"
+  },
+  {
+    "term": "water",
+    "meaning": "물"
+  }
+]
