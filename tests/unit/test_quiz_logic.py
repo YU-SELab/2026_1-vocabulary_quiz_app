@@ -1,6 +1,11 @@
 import random
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.quiz_logic import (
+    Word,
+    check_answer,
+    draw_word,
+    filter_words_by_difficulty,
+)
 
 
 def test_check_answer_normalized() -> None:
@@ -8,6 +13,16 @@ def test_check_answer_normalized() -> None:
     assert check_answer(word, "사과")
     assert check_answer(word, "  사과 ")
     assert not check_answer(word, "apple")
+
+
+def test_filter_words_by_difficulty() -> None:
+    words = [
+        Word(term="apple", meaning="사과", difficulty="easy"),
+        Word(term="summer", meaning="여름", difficulty="hard"),
+    ]
+
+    assert filter_words_by_difficulty(words, "easy") == [words[0]]
+    assert filter_words_by_difficulty(words, "medium") == []
 
 
 def test_draw_word_uses_rng_choice() -> None:
