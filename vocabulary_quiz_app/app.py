@@ -31,8 +31,17 @@ class VocabularyQuizApp:
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
 
-        self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
-        self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
+        # self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
+        # self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
+
+        #메인 창에 힌트 버튼 공간 생성
+        HintBox = ttk.Frame(root)
+        #힌트 버튼 공간 화면에 배치
+        HintBox.pack(pady=12)
+        self.answer_entry = ttk.Entry(HintBox, font=("NanumGothic", 14))
+        self.answer_entry.pack(side=tk.LEFT, ipadx=6, ipady=4)
+        #힌트 버튼 공간에 힌트 버튼 생성 및 배치       
+        ttk.Button(HintBox, text="힌트", command=self.show_hint).pack(side=tk.LEFT, padx=6)
 
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
@@ -69,3 +78,13 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    #힌트 메서드 추가
+    def show_hint(self) -> None:
+        #단어가 없거나 채점 후면 힌트 버튼 눌러도 반응 없음
+        if self.current is None or self.checked:
+         return 0
+        #정답의 첫글자만 보여주고 나머지는 @로 가림
+        hint = self.current.meaning[0] + "@" * (len(self.current.meaning) - 1)
+        #힌트 텍스트 설정
+        self.feedback_var.set(f"이 문제의 힌트는: {hint}")
