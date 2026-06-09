@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import random
 import tkinter as tk
-
-from tkinter import ttk, font
+from tkinter import ttk, font, messagebox
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
@@ -44,7 +43,12 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
-        ttk.Button(root, text="새 단어 추가", command=self.open_add_word_window).pack(pady=10)
+        
+        bottom_buttons = ttk.Frame(root)
+        bottom_buttons.pack(pady=10)
+        
+        ttk.Button(bottom_buttons, text="새 단어 추가", command=self.open_add_word_window).pack(side=tk.LEFT, padx=5)
+        ttk.Button(bottom_buttons, text="기본값으로 초기화", command=self.reset_to_default).pack(side=tk.LEFT, padx=5)
 
         self.next_word()
 
@@ -86,7 +90,6 @@ class VocabularyQuizApp:
         ttk.Label(add_win, text="뜻 (한국어):").pack(pady=(10, 2))
         meaning_entry = ttk.Entry(add_win)
         meaning_entry.pack()
-
         def save_word() -> None:
             term = term_entry.get().strip()
             meaning = meaning_entry.get().strip()
@@ -94,7 +97,7 @@ class VocabularyQuizApp:
             if term and meaning:
                 new_word = Word(term=term, meaning=meaning)
                 self.words.append(new_word)
-
+                
                 import os
                 
                 current_dir = os.path.dirname(__file__)
@@ -122,3 +125,31 @@ class VocabularyQuizApp:
                 add_win.destroy()  
 
         ttk.Button(add_win, text="저장", command=save_word).pack(pady=16)
+
+    def reset_to_default(self) -> None:
+        import os
+        import shutil
+        import importlib
+        
+        current_dir = os.path.dirname(__file__)
+        default_file_path = os.path.join(current_dir, "data_default.py")
+        data_file_path = os.path.join(current_dir, "data.py")
+        
+        
+        if not os.path.exists(default_file_path):
+            messagebox.showerror("오류", "data_default.py 백업 파일이 없습니다!")
+            return
+            
+        if messagebox.askyesno("초기화 확인", "정말 초기화하시겠습니까?"):
+            try:
+                shutil.copyfile(default_file_path, data_file_path)
+                
+                import vocabulary_quiz_app.data as data_mod
+                importlib.reload(data_mod)
+                
+                self.words = data_mod.WORDS
+                self.feedback_var.set("초기화되었습니다!")
+                self.next_word()
+                
+            except Exception as e:
+                messagebox.showerror("오류", f"초기화 도중 문제가 발생했습니다:\n{e}")
