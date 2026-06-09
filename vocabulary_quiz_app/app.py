@@ -3,9 +3,10 @@ from __future__ import annotations
 import random
 import tkinter as tk
 
-from tkinter import ttk, font
+from tkinter import ttk, font, filedialog, messagebox
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.wordlist_io import WordlistError, load_words, save_words
 
 
 class VocabularyQuizApp:
@@ -21,7 +22,7 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x340")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -44,6 +45,15 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
+
+        io_buttons = ttk.Frame(root)
+        io_buttons.pack(pady=(10, 0))
+        ttk.Button(
+            io_buttons, text="단어장 불러오기", command=self.import_wordlist
+        ).pack(side=tk.LEFT, padx=6)
+        ttk.Button(
+            io_buttons, text="단어장 내보내기", command=self.export_wordlist
+        ).pack(side=tk.LEFT, padx=6)
 
         self.next_word()
 
@@ -69,3 +79,37 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    def import_wordlist(self) -> None:
+        path = filedialog.askopenfilename(
+            title="단어장 불러오기",
+            filetypes=[("단어장 파일", "*.csv *.json"), ("모든 파일", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            words = load_words(path)
+        except WordlistError as exc:
+            messagebox.showerror("불러오기 실패", str(exc))
+            return
+        self.words = words
+        self.score = 0
+        self.total = 0
+        self.score_var.set("Score: 0/0")
+        self.next_word()
+        messagebox.showinfo("불러오기 완료", f"{len(words)}개의 단어를 불러왔습니다.")
+
+    def export_wordlist(self) -> None:
+        path = filedialog.asksaveasfilename(
+            title="단어장 내보내기",
+            defaultextension=".csv",
+            filetypes=[("CSV 파일", "*.csv"), ("JSON 파일", "*.json")],
+        )
+        if not path:
+            return
+        try:
+            save_words(self.words, path)
+        except WordlistError as exc:
+            messagebox.showerror("내보내기 실패", str(exc))
+            return
+        messagebox.showinfo("내보내기 완료", f"{len(self.words)}개의 단어를 저장했습니다.")
