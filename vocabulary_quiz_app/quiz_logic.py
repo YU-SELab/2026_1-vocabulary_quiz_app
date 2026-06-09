@@ -24,3 +24,14 @@ def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
     return chooser.choice(words)
+
+
+def shuffle_words(words: list[Word], rng: random.Random | None = None) -> list[Word]:
+    if not words:
+        raise ValueError("Word list is empty")
+
+    shuffled_words = words.copy()
+    chooser = rng if rng is not None else random
+    chooser.shuffle(shuffled_words)
+
+    return shuffled_words
