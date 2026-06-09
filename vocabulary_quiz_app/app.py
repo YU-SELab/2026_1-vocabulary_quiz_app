@@ -45,7 +45,14 @@ class VocabularyQuizApp:
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
+        ttk.Button(root, text="힌트 보기", command=self.show_hint).pack(pady=5)
+
         self.next_word()
+
+        def show_hint(self) -> None:
+        if self.current:
+            hint = self.current.meaning[0] + "..."
+            self.feedback_var.set(f"힌트: {hint}")
 
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
