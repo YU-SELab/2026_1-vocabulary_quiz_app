@@ -17,12 +17,13 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
         self.life = 3 # 답안 제출 기회 추가
+        self.difficulty = 0 # 난이도 추가
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x300")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -41,13 +42,25 @@ class VocabularyQuizApp:
         self.check_button.pack(side=tk.LEFT, padx=6)
         self.next_button = ttk.Button(buttons, text="다음", command=self.next_word)
         self.next_button.pack(side=tk.LEFT, padx=6)
+        
+        # 난이도 변경 버튼 추가
+        buttons2 = ttk.Frame(root)
+        buttons2.pack(pady=6)
+        self.difficulty_button = ttk.Button(buttons2, text=f"난이도: {'상' if self.difficulty==1 else '하'}", command=self.change_difficulty)
+        self.difficulty_button.pack(side=tk.LEFT, padx=6)
+        
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
         self.next_word()
 
+    # 난이도 변경 메소드
+    def change_difficulty(self) -> None:
+        self.difficulty = 1 if self.difficulty == 0 else 0
+        self.difficulty_button.config(text=f"난이도: {'상' if self.difficulty==1 else '하'}")
+
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+        self.current = draw_word(self.words, self.difficulty, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
