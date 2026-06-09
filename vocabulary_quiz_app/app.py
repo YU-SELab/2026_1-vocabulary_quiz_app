@@ -16,6 +16,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.hint_used = False                    # 힌트 사용 여부
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -38,9 +39,10 @@ class VocabularyQuizApp:
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
-        ttk.Button(buttons, text="다음", command=self.next_word).pack(
-            side=tk.LEFT, padx=6
-        )
+        ttk.Button(buttons, text="다음", command=self.next_word).pack(side=tk.LEFT, padx=6)
+        self.hint_button = ttk.Button(buttons, text="힌트", command=self.show_hint)  # 추가
+        self.hint_button.pack(side=tk.LEFT, padx=6)                                 
+        self.hint_button.state(["disabled"])                                          
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -53,19 +55,42 @@ class VocabularyQuizApp:
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
         self.checked = False
+        self.hint_used = False
+        self.counted = False                          # 힌트 사용 여부
         self.check_button.state(["!disabled"])
+        self.hint_button.state(["disabled"])          # 추가
         self.answer_entry.focus()
 
     def check_current(self) -> None:
         if self.current is None or self.checked:
             return
         self.checked = True
-        self.total += 1
+        if not self.counted:
+            self.total += 1
+            self.counted = True
         user_input = self.answer_entry.get()
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("정답입니다!")
         else:
-            self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            if self.hint_used:
+                self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}") # 힌트 사용 이후 오답
+            else:
+                self.feedback_var.set("오답입니다.") # 힌트 사용 이전 오답
+                self.hint_button.state(["!disabled"])
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    # 힌트 (추가)
+ 
+    def show_hint(self) -> None:
+        if self.current is None:
+            return
+        self.hint_used = True
+        hint = "?" * len(self.current.meaning)
+        self.feedback_var.set(f"힌트: {hint}")
+        self.checked = False
+        self.check_button.state(["!disabled"])
+        self.hint_button.state(["disabled"])
+        self.answer_entry.delete(0, tk.END)
+        self.answer_entry.focus()
