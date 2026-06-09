@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 import tkinter as tk
 
-from tkinter import ttk, font
+from tkinter import ttk, font, messagebox
 
 from quiz_logic import Word, check_answer, draw_word
 
@@ -15,12 +15,15 @@ class WrongNoteWindow(tk.Toplevel):
         self.title("오답 노트")
         self.geometry("420x320")
         self.resizable(False, False)
-
         header = ttk.Frame(self)
         header.pack(fill=tk.X, padx=12, pady=(12, 6))
-
         ttk.Label(header, text="오답 노트", font=("NanumGothic", 13)).pack(side=tk.LEFT)
-        ttk.Button(header, text="초기화", command=self._clear).pack(side=tk.RIGHT)
+        ttk.Button(
+            header, text="초기화", command=self._clear
+        ).pack(side=tk.RIGHT, padx=(4, 0))
+        ttk.Button(
+            header, text="오답만 풀기", command=self._retry_wrong
+        ).pack(side=tk.RIGHT)
 
         cols = ("term", "meaning", "count")
         self.tree = ttk.Treeview(
@@ -43,21 +46,35 @@ class WrongNoteWindow(tk.Toplevel):
         for row in self.tree.get_children():
             self.tree.delete(row)
 
-        for word, cnt in sorted(self.app.wrong_notes.items(), key=lambda x: -x[1]):
+        notes = self.app.wrong_notes
+        for word, cnt in sorted(notes.items(), key=lambda x: -x[1]):
             self.tree.insert("", tk.END, values=(word.term, word.meaning, f"{cnt}회"))
 
-        self.status_var.set(f"총 {len(self.app.wrong_notes)}개 단어")
+        total = len(notes)
+        self.status_var.set(f"총 {total}개 단어")
         self.app._update_wrong_badge()
 
     def _clear(self) -> None:
-        self.app.wrong_notes.clear()
-        self._refresh()
+        if not self.app.wrong_notes:
+            return
+        else: 
+            self.app.wrong_notes.clear()
+            self._refresh()
+
+    def _retry_wrong(self) -> None:
+        wrong_words = list(self.app.wrong_notes.keys())
+        if not wrong_words:
+            messagebox.showinfo("오답 없음", "오답 노트가 비어 있습니다.", parent=self)
+            return
+        self.app.start_session(wrong_words)
+        self.destroy()
 
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
         self.root = root
         self.words = words
+        self.active_words = words
         self.wrong_notes: dict[Word, int] = {}
 
         self.rng = random.Random()
@@ -70,7 +87,7 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x300")
         root.resizable(False, False)
 
         self.word_var     = tk.StringVar(value="단어를 불러오는 중...")
@@ -100,6 +117,15 @@ class VocabularyQuizApp:
 
         self.next_word()
 
+    def start_session(self, word_list: list[Word]) -> None:
+        """주어진 단어 목록으로 퀴즈 세션을 새로 시작."""
+        self.active_words = word_list
+        self.score = 0
+        self.total = 0
+        self.score_var.set("Score: 0/0")
+        self.feedback_var.set("")
+        self.next_word()
+
     def _open_wrong_note(self) -> None:
         win = WrongNoteWindow(self.root, self)
         win.grab_set()
@@ -112,7 +138,7 @@ class VocabularyQuizApp:
         self._update_wrong_badge()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+        self.current = draw_word(self.active_words, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
