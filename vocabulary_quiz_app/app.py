@@ -16,7 +16,11 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.streak = 0
+        self.best_streak = 0
 
+        self.wrong_words: list[Word] = []
+        
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
@@ -27,6 +31,7 @@ class VocabularyQuizApp:
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        self.streak_var = tk.StringVar(value="Streak: 0 | Best: 0")
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
@@ -44,7 +49,7 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
-
+        ttk.Label(root, textvariable=self.streak_var).pack()
         self.next_word()
 
     def next_word(self) -> None:
@@ -64,8 +69,23 @@ class VocabularyQuizApp:
         user_input = self.answer_entry.get()
         if check_answer(self.current, user_input):
             self.score += 1
+
+            self.streak += 1
+            if self.streak > self.best_streak:
+                self.best_streak = self.streak
+
             self.feedback_var.set("정답입니다!")
         else:
-            self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            self.streak = 0
+
+            if self.current not in self.wrong_words:
+                self.wrong_words.append(self.current)
+
+            self.feedback_var.set(
+                f"오답입니다. 정답: {self.current.meaning}"
+            )
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+        self.streak_var.set(
+            f"Streak: {self.streak} | Best: {self.best_streak}"
+        )   
