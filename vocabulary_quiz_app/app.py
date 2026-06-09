@@ -5,12 +5,13 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word, WrongAnswerManager
 
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
         self.words = words
+        self.wrong_manager = WrongAnswerManager()
         self.rng = random.Random()
         self.current: Word | None = None
         self.checked = False
@@ -41,6 +42,7 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
+        ttk.Button(buttons, text="오답 복습", command=self.start_review).pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -67,5 +69,14 @@ class VocabularyQuizApp:
             self.feedback_var.set("정답입니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            self.wrong_manager.add(self.current)
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+        def start_review(self) -> None:
+        if not self.wrong_manager.wrong_words:
+            self.feedback_var.set("오답이 없습니다!")
+            return
+        self.words = self.wrong_manager.wrong_words
+        self.next_word()
+        self.feedback_var.set("복습 모드 시작!")
