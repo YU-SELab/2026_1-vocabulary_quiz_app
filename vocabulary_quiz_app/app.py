@@ -67,5 +67,11 @@ class VocabularyQuizApp:
             self.feedback_var.set("정답입니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
-        self.score_var.set(f"Score: {self.score}/{self.total}")
+        
+        if self.total == 0:
+            answerRate = 0.0
+        else:
+            answerRate = round((self.score / self.total) * 100, 1)
+        
+        self.score_var.set(f"현재 점수: {self.score} / {self.total} (정답률: {answerRate}%)")
         self.check_button.state(["disabled"])
