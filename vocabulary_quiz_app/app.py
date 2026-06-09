@@ -3,9 +3,96 @@ from __future__ import annotations
 import random
 import tkinter as tk
 
-from tkinter import ttk, font, messagebox
+from tkinter import ttk, font
 
 from quiz_logic import Word, check_answer, draw_word
+
+
+class AddWordWindow(tk.Toplevel):
+    def __init__(self, parent: tk.Toplevel, on_save: callable) -> None:
+        super().__init__(parent)
+        self.on_save = on_save
+        self.title("단어 추가")
+        self.geometry("300x180")
+        self.resizable(False, False)
+
+        frame = ttk.Frame(self)
+        frame.pack(fill=tk.BOTH, expand=True, padx=16, pady=16)
+
+        ttk.Label(frame, text="단어").grid(row=0, column=0, sticky=tk.W, pady=4)
+        self.term_entry = ttk.Entry(frame, width=24, font=("NanumGothic", 12))
+        self.term_entry.grid(row=0, column=1, padx=(8, 0), pady=4)
+
+        ttk.Label(frame, text="뜻").grid(row=1, column=0, sticky=tk.W, pady=4)
+        self.meaning_entry = ttk.Entry(frame, width=24, font=("NanumGothic", 12))
+        self.meaning_entry.grid(row=1, column=1, padx=(8, 0), pady=4)
+
+        self.error_var = tk.StringVar()
+        ttk.Label(frame, textvariable=self.error_var, foreground="red").grid(
+            row=2, column=0, columnspan=2, pady=(4, 0)
+        )
+
+        ttk.Button(frame, text="저장", command=self._save).grid(
+            row=3, column=0, columnspan=2, pady=(12, 0)
+        )
+
+        self.term_entry.focus()
+        self.bind("<Return>", lambda _: self._save())
+        self.grab_set()
+
+    def _save(self) -> None:
+        term    = self.term_entry.get().strip()
+        meaning = self.meaning_entry.get().strip()
+        if not term or not meaning:
+            self.error_var.set("단어와 뜻을 모두 입력해 주세요.")
+            return
+        self.on_save(Word(term=term, meaning=meaning))
+        self.destroy()
+
+
+class WordbookWindow(tk.Toplevel):
+    def __init__(self, parent: tk.Tk, app: "VocabularyQuizApp") -> None:
+        super().__init__(parent)
+        self.app = app
+        self.title("단어장")
+        self.geometry("420x360")
+        self.resizable(False, False)
+
+        header = ttk.Frame(self)
+        header.pack(fill=tk.X, padx=12, pady=(12, 6))
+
+        ttk.Label(header, text="단어장", font=("NanumGothic", 13)).pack(side=tk.LEFT)
+        ttk.Button(header, text="단어 추가", command=self._open_add).pack(side=tk.RIGHT)
+
+        cols = ("term", "meaning")
+        self.tree = ttk.Treeview(
+            self, columns=cols, show="headings", selectmode="browse"
+        )
+        self.tree.heading("term",    text="단어")
+        self.tree.heading("meaning", text="뜻")
+        self.tree.column("term",    width=180)
+        self.tree.column("meaning", width=220)
+        self.tree.pack(fill=tk.BOTH, expand=True, padx=12, pady=6)
+
+        self.status_var = tk.StringVar()
+        ttk.Label(self, textvariable=self.status_var).pack(pady=(0, 8))
+
+        self._refresh()
+        self.grab_set()
+
+    def _refresh(self) -> None:
+        for row in self.tree.get_children():
+            self.tree.delete(row)
+        for word in self.app.words:
+            self.tree.insert("", tk.END, values=(word.term, word.meaning))
+        self.status_var.set(f"총 {len(self.app.words)}개 단어")
+
+    def _open_add(self) -> None:
+        AddWordWindow(self, self._add_word)
+
+    def _add_word(self, word: Word) -> None:
+        self.app.words.append(word)
+        self._refresh()
 
 
 class WrongNoteWindow(tk.Toplevel):
@@ -15,15 +102,12 @@ class WrongNoteWindow(tk.Toplevel):
         self.title("오답 노트")
         self.geometry("420x320")
         self.resizable(False, False)
+
         header = ttk.Frame(self)
         header.pack(fill=tk.X, padx=12, pady=(12, 6))
+
         ttk.Label(header, text="오답 노트", font=("NanumGothic", 13)).pack(side=tk.LEFT)
-        ttk.Button(
-            header, text="초기화", command=self._clear
-        ).pack(side=tk.RIGHT, padx=(4, 0))
-        ttk.Button(
-            header, text="오답만 풀기", command=self._retry_wrong
-        ).pack(side=tk.RIGHT)
+        ttk.Button(header, text="초기화", command=self._clear).pack(side=tk.RIGHT)
 
         cols = ("term", "meaning", "count")
         self.tree = ttk.Treeview(
@@ -45,36 +129,20 @@ class WrongNoteWindow(tk.Toplevel):
     def _refresh(self) -> None:
         for row in self.tree.get_children():
             self.tree.delete(row)
-
-        notes = self.app.wrong_notes
-        for word, cnt in sorted(notes.items(), key=lambda x: -x[1]):
+        for word, cnt in sorted(self.app.wrong_notes.items(), key=lambda x: -x[1]):
             self.tree.insert("", tk.END, values=(word.term, word.meaning, f"{cnt}회"))
-
-        total = len(notes)
-        self.status_var.set(f"총 {total}개 단어")
+        self.status_var.set(f"총 {len(self.app.wrong_notes)}개 단어")
         self.app._update_wrong_badge()
 
     def _clear(self) -> None:
-        if not self.app.wrong_notes:
-            return
-        else: 
-            self.app.wrong_notes.clear()
-            self._refresh()
-
-    def _retry_wrong(self) -> None:
-        wrong_words = list(self.app.wrong_notes.keys())
-        if not wrong_words:
-            messagebox.showinfo("오답 없음", "오답 노트가 비어 있습니다.", parent=self)
-            return
-        self.app.start_session(wrong_words)
-        self.destroy()
+        self.app.wrong_notes.clear()
+        self._refresh()
 
 
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
         self.root = root
         self.words = words
-        self.active_words = words
         self.wrong_notes: dict[Word, int] = {}
 
         self.rng = random.Random()
@@ -87,7 +155,7 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x300")
+        root.geometry("420x280")
         root.resizable(False, False)
 
         self.word_var     = tk.StringVar(value="단어를 불러오는 중...")
@@ -108,6 +176,9 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
+        ttk.Button(buttons, text="단어장", command=self._open_wordbook).pack(
+            side=tk.LEFT, padx=6
+        )
         ttk.Button(
             buttons, textvariable=self.badge_var, command=self._open_wrong_note
         ).pack(side=tk.LEFT, padx=6)
@@ -117,19 +188,12 @@ class VocabularyQuizApp:
 
         self.next_word()
 
-    def start_session(self, word_list: list[Word]) -> None:
-        """주어진 단어 목록으로 퀴즈 세션을 새로 시작."""
-        self.active_words = word_list
-        self.score = 0
-        self.total = 0
-        self.score_var.set("Score: 0/0")
-        self.feedback_var.set("")
-        self.next_word()
+    def _open_wordbook(self) -> None:
+        WordbookWindow(self.root, self)
 
     def _open_wrong_note(self) -> None:
-        win = WrongNoteWindow(self.root, self)
-        win.grab_set()
-
+        WrongNoteWindow(self.root, self)
+        
     def _update_wrong_badge(self) -> None:
         self.badge_var.set(f"오답 노트 ({len(self.wrong_notes)})")
 
@@ -138,7 +202,7 @@ class VocabularyQuizApp:
         self._update_wrong_badge()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.active_words, self.rng)
+        self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
