@@ -17,6 +17,8 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
 
+        self.favorites: list[Word] = []
+
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
@@ -33,6 +35,9 @@ class VocabularyQuizApp:
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
+        
+        self.fav_var = tk.StringVar(value="Favorites: 0")
+        ttk.Label(root, textvariable=self.fav_var).pack()
 
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
@@ -41,6 +46,11 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
+        ttk.Button(
+            buttons,
+            text="즐겨찾기",
+            command=self.add_favorite,
+        ).pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -69,3 +79,12 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+    
+    def add_favorite(self) -> None:
+        if self.current is None:
+            return
+
+        if self.current not in self.favorites:
+            self.favorites.append(self.current)
+
+        self.fav_var.set(f"Favorites: {len(self.favorites)}")
