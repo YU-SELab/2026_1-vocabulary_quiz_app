@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import random
 import tkinter as tk
-
 from tkinter import ttk, font
+import winsound
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
@@ -69,7 +69,9 @@ class VocabularyQuizApp:
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("정답입니다!")
+            winsound.MessageBeep(winsound.MB_ICONASTERISK)
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            winsound.MessageBeep(winsound.MB_ICONHAND)
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
