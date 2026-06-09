@@ -1,0 +1,21 @@
+#  [Feature] Vocabulary Quiz App - Wrong Answer Note Template
+
+## Description
+This file is a template designed to save and review wrong answers after the quiz ends. It helps users review misspelled words and improve their vocabulary effectively.
+
+## How to Use
+1. When a user inputs an incorrect answer, append the data to this file.
+2. **Format**: `[Number] Word | User Answer --> 【 Correct Answer 】`
+
+---
+
+## Wrong Word List
+
+| No. | Wrong Word | My Input | Correct Answer |
+| :--- | :--- | :--- | :--- |
+| 01 | apple | 사과문 | **사과** |
+| 02 | constant | 변수 | **상수** |
+| 03 | logic circuit | 디지털 회로 | **논리 회로** |
+
+---
+> **Total**: 3 words missed. Keep practicing until you get a perfect score!
