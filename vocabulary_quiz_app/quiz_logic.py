@@ -9,7 +9,7 @@ from dataclasses import dataclass
 class Word:
     term: str
     meaning: str
-
+    example : str = "" # 기본값이 ""이므로 예문이 없는 단어도 오류가 나지 않음
 
 def normalize_answer(text: str) -> str:
     return " ".join(text.strip().lower().split())
