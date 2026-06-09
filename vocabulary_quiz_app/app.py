@@ -22,6 +22,9 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
 
+        # review stats: term -> {"correct": int, "wrong": int}
+        self.stats: dict[str, dict[str, int]] = {}
+
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
@@ -31,7 +34,20 @@ class VocabularyQuizApp:
             try:
                 with open(self.data_file, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                    self.words = [Word(term=item["term"], meaning=item["meaning"]) for item in data]
+                    # support legacy format (list of {term, meaning}) and new format with stats
+                    if data and isinstance(data, list) and "term" in data[0] and "meaning" in data[0]:
+                        self.words = [Word(term=item["term"], meaning=item["meaning"]) for item in data]
+                        # load stats if present per item
+                        for item in data:
+                            term = item.get("term")
+                            if term and ("correct" in item or "wrong" in item):
+                                self.stats[term] = {"correct": int(item.get("correct", 0)), "wrong": int(item.get("wrong", 0))}
+                    elif isinstance(data, dict) and "words" in data:
+                        self.words = [Word(term=item["term"], meaning=item["meaning"]) for item in data["words"]]
+                        for item in data.get("words", []):
+                            term = item.get("term")
+                            if term:
+                                self.stats[term] = {"correct": int(item.get("correct", 0)), "wrong": int(item.get("wrong", 0))}
             except Exception:
                 pass
 
@@ -57,6 +73,14 @@ class VocabularyQuizApp:
             side=tk.LEFT, padx=6
         )
         ttk.Button(buttons, text="단어 관리", command=self.open_manage_dialog).pack(side=tk.LEFT, padx=6)
+        # review mode toggle
+        self.review_mode_var = tk.BooleanVar(value=False)
+        def on_toggle() -> None:
+            if self.review_mode_var.get():
+                self.feedback_var.set("복습 모드: 켜짐")
+            else:
+                self.feedback_var.set("")
+        ttk.Checkbutton(buttons, text="복습 모드", variable=self.review_mode_var, command=on_toggle).pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -64,13 +88,27 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+        self.current = self.pick_word()
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
+
+    def pick_word(self) -> Word:
+        if not self.words:
+            raise ValueError("Word list is empty")
+        # If review mode is on, prefer words with more wrongs than corrects
+        if self.review_mode_var.get():
+            candidates = [w for w in self.words if self.stats.get(w.term, {}).get("wrong", 0) > self.stats.get(w.term, {}).get("correct", 0)]
+            if not candidates:
+                # fallback to words that have any wrongs
+                candidates = [w for w in self.words if self.stats.get(w.term, {}).get("wrong", 0) > 0]
+            if candidates:
+                return self.rng.choice(candidates)
+        # defaults to random choice
+        return draw_word(self.words, self.rng)
 
     def check_current(self) -> None:
         if self.current is None or self.checked:
@@ -85,20 +123,41 @@ class VocabularyQuizApp:
                 play_correct_sound()
             except Exception:
                 pass
+            # update stats
+            s = self.stats.get(self.current.term, {"correct": 0, "wrong": 0})
+            s["correct"] = s.get("correct", 0) + 1
+            self.stats[self.current.term] = s
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
             try:
                 play_incorrect_sound()
             except Exception:
                 pass
+            s = self.stats.get(self.current.term, {"correct": 0, "wrong": 0})
+            s["wrong"] = s.get("wrong", 0) + 1
+            self.stats[self.current.term] = s
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+        # persist stats
+        try:
+            self.save_words()
+        except Exception:
+            pass
 
     def save_words(self) -> None:
         try:
-            data = [{"term": w.term, "meaning": w.meaning} for w in self.words]
+            data = []
+            for w in self.words:
+                item = {"term": w.term, "meaning": w.meaning}
+                st = self.stats.get(w.term)
+                if st:
+                    item["correct"] = int(st.get("correct", 0))
+                    item["wrong"] = int(st.get("wrong", 0))
+                data.append(item)
+            # save as dict to allow future expansion
+            out = {"words": data}
             with open(self.data_file, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
+                json.dump(out, f, ensure_ascii=False, indent=2)
         except Exception as e:
             print("단어 저장 실패:", e)
 
