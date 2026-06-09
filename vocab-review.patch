@@ -1,0 +1,268 @@
+diff --git a/README.md b/README.md
+index fbda1ae..4ee9e62 100755
+--- a/README.md
++++ b/README.md
+@@ -34,6 +34,8 @@ flowchart LR
+ - 입력한 답안 즉시 채점
+ - 정답/오답 피드백 표시
+ - 점수 누적 표시
++- 정답률(%) 표시
++- 틀린 단어만 다시 푸는 오답 복습 모드
+ - 다음 단어로 이동
+ 
+ ## 🚀 Quick Start
+diff --git a/tests/unit/test_session.py b/tests/unit/test_session.py
+new file mode 100644
+index 0000000..0cf07c6
+--- /dev/null
++++ b/tests/unit/test_session.py
+@@ -0,0 +1,71 @@
++import random
++
++from vocabulary_quiz_app.quiz_logic import Word
++from vocabulary_quiz_app.session import QuizSession
++
++WORDS = [
++    Word(term="apple", meaning="사과"),
++    Word(term="book", meaning="책"),
++    Word(term="chair", meaning="의자"),
++]
++
++
++def test_record_updates_score_and_total() -> None:
++    session = QuizSession(words=list(WORDS))
++    session.record(WORDS[0], correct=True)
++    session.record(WORDS[1], correct=False)
++    assert session.score == 1
++    assert session.total == 2
++
++
++def test_wrong_words_collected_without_duplicates() -> None:
++    session = QuizSession(words=list(WORDS))
++    session.record(WORDS[1], correct=False)
++    session.record(WORDS[1], correct=False)  # 같은 단어 또 틀려도 중복 추가 안 됨
++    session.record(WORDS[2], correct=False)
++    assert session.wrong == [WORDS[1], WORDS[2]]
++    assert session.has_wrong() is True
++
++
++def test_accuracy_percentage() -> None:
++    session = QuizSession(words=list(WORDS))
++    assert session.accuracy() == 0.0  # 시도가 없으면 0
++    session.record(WORDS[0], correct=True)
++    session.record(WORDS[1], correct=False)
++    session.record(WORDS[2], correct=True)
++    assert session.accuracy() == 2 / 3 * 100
++
++
++def test_review_session_contains_only_wrong_words() -> None:
++    session = QuizSession(words=list(WORDS))
++    session.record(WORDS[0], correct=True)
++    session.record(WORDS[1], correct=False)
++    session.record(WORDS[2], correct=False)
++
++    review = session.review_session()
++
++    assert review.words == [WORDS[1], WORDS[2]]
++    assert review.score == 0
++    assert review.total == 0
++    assert review.has_wrong() is False  # 새 세션은 아직 오답이 없음
++
++
++def test_review_session_is_independent_of_original() -> None:
++    session = QuizSession(words=list(WORDS))
++    session.record(WORDS[0], correct=False)
++    review = session.review_session()
++    # 복습 세션에서 채점해도 원본 세션 점수는 그대로여야 합니다.
++    review.record(WORDS[0], correct=True)
++    assert session.score == 0
++    assert session.total == 1
++
++
++def test_draw_returns_word_from_pool() -> None:
++    session = QuizSession(words=list(WORDS), rng=random.Random(0))
++    assert session.draw() in WORDS
++
++
++def test_empty_session_has_no_wrong() -> None:
++    session = QuizSession(words=[])
++    assert session.has_wrong() is False
++    assert session.accuracy() == 0.0
+diff --git a/vocabulary_quiz_app/app.py b/vocabulary_quiz_app/app.py
+index 6bf6501..bf66694 100644
+--- a/vocabulary_quiz_app/app.py
++++ b/vocabulary_quiz_app/app.py
+@@ -5,30 +5,33 @@ import tkinter as tk
+ 
+ from tkinter import ttk, font
+ 
+-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
++from vocabulary_quiz_app.quiz_logic import Word, check_answer
++from vocabulary_quiz_app.session import QuizSession
+ 
+ 
+ class VocabularyQuizApp:
+     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
+-        self.words = words
+         self.rng = random.Random()
++        # 점수·오답 목록·정답률 등 진행 상태는 QuizSession이 관리합니다.
++        self.session = QuizSession(words=list(words), rng=self.rng)
+         self.current: Word | None = None
+         self.checked = False
+-        self.score = 0
+-        self.total = 0
++        self.review_mode = False
+ 
+         self.default_font = font.nametofont("TkDefaultFont")
+         self.default_font.configure(family="NanumGothic", size=12)
+ 
+         root.title("Vocabulary Quiz")
+-        root.geometry("420x280")
++        root.geometry("420x320")
+         root.resizable(False, False)
+ 
++        self.mode_var = tk.StringVar(value="전체 모드")
+         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
+         self.feedback_var = tk.StringVar(value="")
+-        self.score_var = tk.StringVar(value="Score: 0/0")
++        self.score_var = tk.StringVar(value="Score: 0/0 (0%)")
+ 
+-        ttk.Label(root, text="영단어").pack(pady=(16, 4))
++        ttk.Label(root, textvariable=self.mode_var).pack(pady=(10, 0))
++        ttk.Label(root, text="영단어").pack(pady=(6, 4))
+         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
+ 
+         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
+@@ -38,17 +41,40 @@ class VocabularyQuizApp:
+         buttons.pack(pady=6)
+         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
+         self.check_button.pack(side=tk.LEFT, padx=6)
+-        ttk.Button(buttons, text="다음", command=self.next_word).pack(
+-            side=tk.LEFT, padx=6
++        ttk.Button(buttons, text="다음", command=self.next_word).pack(side=tk.LEFT, padx=6)
++        self.review_button = ttk.Button(
++            buttons, text="오답 복습", command=self.start_review
+         )
++        self.review_button.pack(side=tk.LEFT, padx=6)
+ 
+         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
+         ttk.Label(root, textvariable=self.score_var).pack()
+ 
++        self._update_review_button()
+         self.next_word()
+ 
++    def _update_score_label(self) -> None:
++        session = self.session
++        self.score_var.set(
++            f"Score: {session.score}/{session.total} ({session.accuracy():.0f}%)"
++        )
++
++    def _update_review_button(self) -> None:
++        # 복습할 오답이 있을 때만 '오답 복습' 버튼을 활성화합니다.
++        if self.session.has_wrong():
++            self.review_button.state(["!disabled"])
++        else:
++            self.review_button.state(["disabled"])
++
+     def next_word(self) -> None:
+-        self.current = draw_word(self.words, self.rng)
++        # 복습 모드에서 단어가 하나도 없으면(예: 빈 복습) 안내만 표시합니다.
++        if not self.session.words:
++            self.current = None
++            self.word_var.set("(단어 없음)")
++            self.feedback_var.set("출제할 단어가 없습니다.")
++            self.check_button.state(["disabled"])
++            return
++        self.current = self.session.draw()
+         self.word_var.set(self.current.term)
+         self.answer_entry.delete(0, tk.END)
+         self.feedback_var.set("")
+@@ -60,12 +86,25 @@ class VocabularyQuizApp:
+         if self.current is None or self.checked:
+             return
+         self.checked = True
+-        self.total += 1
+         user_input = self.answer_entry.get()
+-        if check_answer(self.current, user_input):
+-            self.score += 1
++        correct = check_answer(self.current, user_input)
++        self.session.record(self.current, correct)
++        if correct:
+             self.feedback_var.set("정답입니다!")
+         else:
+             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+-        self.score_var.set(f"Score: {self.score}/{self.total}")
++        self._update_score_label()
++        self._update_review_button()
+         self.check_button.state(["disabled"])
++
++    def start_review(self) -> None:
++        # 지금까지 틀린 단어들만 모아 복습 세션을 새로 시작합니다.
++        if not self.session.has_wrong():
++            self.feedback_var.set("복습할 오답이 없습니다.")
++            return
++        self.session = self.session.review_session(rng=self.rng)
++        self.review_mode = True
++        self.mode_var.set(f"복습 모드 (오답 {len(self.session.words)}개)")
++        self._update_score_label()
++        self._update_review_button()
++        self.next_word()
+diff --git a/vocabulary_quiz_app/session.py b/vocabulary_quiz_app/session.py
+new file mode 100644
+index 0000000..1ac33b9
+--- /dev/null
++++ b/vocabulary_quiz_app/session.py
+@@ -0,0 +1,53 @@
++from __future__ import annotations
++
++import random
++from dataclasses import dataclass, field
++
++from vocabulary_quiz_app.quiz_logic import Word, draw_word
++
++
++@dataclass
++class QuizSession:
++    """한 번의 퀴즈 진행 상태를 관리합니다.
++
++    출제할 단어 묶음(words)과 함께 점수(score)·시도 횟수(total)·오답 목록(wrong)을
++    들고 있습니다. record()로 채점 결과를 누적하고, accuracy()로 정답률을 구하며,
++    review_session()으로 '지금까지 틀린 단어만 모은' 새 복습 세션을 만듭니다.
++    """
++
++    words: list[Word]
++    rng: random.Random = field(default_factory=random.Random)
++    score: int = 0
++    total: int = 0
++    wrong: list[Word] = field(default_factory=list)
++
++    def draw(self) -> Word:
++        """현재 단어 묶음에서 무작위로 한 단어를 뽑습니다."""
++        return draw_word(self.words, self.rng)
++
++    def record(self, word: Word, correct: bool) -> None:
++        """채점 결과를 누적합니다.
++
++        시도 횟수를 1 늘리고, 정답이면 점수를 올립니다. 틀린 경우에는
++        같은 단어가 이미 들어 있지 않을 때만 오답 목록에 추가합니다
++        (한 단어를 여러 번 틀려도 복습 목록에는 한 번만 들어가도록).
++        """
++        self.total += 1
++        if correct:
++            self.score += 1
++        elif word not in self.wrong:
++            self.wrong.append(word)
++
++    def accuracy(self) -> float:
++        """정답률(%)을 돌려줍니다. 아직 시도가 없으면 0.0을 반환합니다."""
++        if self.total == 0:
++            return 0.0
++        return self.score / self.total * 100
++
++    def has_wrong(self) -> bool:
++        """복습할 오답이 하나라도 있으면 True."""
++        return bool(self.wrong)
++
++    def review_session(self, rng: random.Random | None = None) -> QuizSession:
++        """지금까지 틀린 단어들만 모아 새 복습 세션을 만들어 돌려줍니다."""
++        return QuizSession(words=list(self.wrong), rng=rng or random.Random())
