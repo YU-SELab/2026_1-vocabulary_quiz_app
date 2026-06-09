@@ -8,6 +8,9 @@ from vocabulary_quiz_app.data import WORDS
 
 def main() -> int:
     root = tk.Tk()
+    root.title("영단어 퀴즈 앱")             
+    root.geometry("500x450")               
+    root.resizable(False, False)
     VocabularyQuizApp(root, WORDS)
     root.mainloop()
     return 0
