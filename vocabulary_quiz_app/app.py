@@ -62,6 +62,7 @@ class VocabularyQuizApp:
         self.feedback_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
+        self.show_answer_button.state(["disabled"])
         self.answer_entry.focus()
 
     def check_current(self) -> None:
