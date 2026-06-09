@@ -28,7 +28,6 @@ class VocabularyQuizApp:
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
-        self.word_var = tk.StringVar(value="단어를 불러오는 중...")
 
         self.tip_var = tk.StringVar(value="Enter: 채점하기, shift Enter: 힌트보기")
 
@@ -92,6 +91,9 @@ class VocabularyQuizApp:
         self.tip_var.set("Enter: 다음 문제")
 
     def onEnterKeyPressed(self, event) -> None:
+        if self.current is None:
+            return
+        
         if self.checked:
             self.next_word()
         else:
