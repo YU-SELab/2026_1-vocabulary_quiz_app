@@ -21,7 +21,7 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x330")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -44,6 +44,7 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
+        ttk.Button(root, text="새 단어 추가", command=self.open_add_word_window).pack(pady=10)
 
         self.next_word()
 
@@ -69,3 +70,29 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    def open_add_word_window(self) -> None:
+        add_win = tk.Toplevel()
+        add_win.title("새 단어 추가")
+        add_win.geometry("260x180")
+        add_win.resizable(False, False)
+        add_win.grab_set()
+
+        ttk.Label(add_win, text="영단어:").pack(pady=(12, 2))
+        term_entry = ttk.Entry(add_win)
+        term_entry.pack()
+        term_entry.focus()
+
+        ttk.Label(add_win, text="뜻 (한국어):").pack(pady=(10, 2))
+        meaning_entry = ttk.Entry(add_win)
+        meaning_entry.pack()
+        def save_word() -> None:
+            term = term_entry.get().strip()
+            meaning = meaning_entry.get().strip()
+            
+            if term and meaning:
+                new_word = Word(term=term, meaning=meaning)
+                self.words.append(new_word)
+                add_win.destroy()  
+
+        ttk.Button(add_win, text="저장", command=save_word).pack(pady=16)
