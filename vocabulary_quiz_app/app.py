@@ -86,6 +86,7 @@ class VocabularyQuizApp:
         ttk.Label(add_win, text="뜻 (한국어):").pack(pady=(10, 2))
         meaning_entry = ttk.Entry(add_win)
         meaning_entry.pack()
+
         def save_word() -> None:
             term = term_entry.get().strip()
             meaning = meaning_entry.get().strip()
@@ -93,6 +94,31 @@ class VocabularyQuizApp:
             if term and meaning:
                 new_word = Word(term=term, meaning=meaning)
                 self.words.append(new_word)
+
+                import os
+                
+                current_dir = os.path.dirname(__file__)
+                data_file_path = os.path.join(current_dir, "data.py")
+                
+                py_code = "from __future__ import annotations\n\n"
+                py_code += "from vocabulary_quiz_app.quiz_logic import Word\n\n"
+                py_code += "WORDS: list[Word] = [\n"
+                
+                for w in self.words:
+                    py_code += f'    Word(term="{w.term}", meaning="{w.meaning}"),\n'
+                py_code += "]\n"
+                
+                with open(data_file_path, "w", encoding="utf-8") as f:
+                    f.write(py_code)
+                
+                self.current = new_word
+                self.word_var.set(self.current.term)
+                self.answer_entry.delete(0, tk.END)
+                self.feedback_var.set("새 단어가 저장되었습니다!")
+                self.checked = False
+                self.check_button.state(["!disabled"])
+                self.answer_entry.focus()
+
                 add_win.destroy()  
 
         ttk.Button(add_win, text="저장", command=save_word).pack(pady=16)
