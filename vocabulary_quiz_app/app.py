@@ -5,7 +5,7 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from quiz_logic import Word, check_answer, draw_word
 
 
 class VocabularyQuizApp:
@@ -14,8 +14,10 @@ class VocabularyQuizApp:
         self.rng = random.Random()
         self.current: Word | None = None
         self.checked = False
-        self.score = 0
+        self.score = 0.0
         self.total = 0
+
+        self.combo = 0  #콤보 횟수 변수
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -62,10 +64,14 @@ class VocabularyQuizApp:
         self.checked = True
         self.total += 1
         user_input = self.answer_entry.get()
+
         if check_answer(self.current, user_input):
-            self.score += 1
-            self.feedback_var.set("정답입니다!")
+            self.combo += 1  #콤보 증가
+            earned = 1.0 + (self.combo * 0.5)  #기본 1점 + 콤보당 0.5점 추가
+            self.score += earned
+            self.feedback_var.set(f"정답입니다! ( {self.combo}콤보! +{earned:.1f}점)")
         else:
-            self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            self.combo = 0  #콤보 초기화
+            self.feedback_var.set(f"오답입니다. (콤보 초기화 ) 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
