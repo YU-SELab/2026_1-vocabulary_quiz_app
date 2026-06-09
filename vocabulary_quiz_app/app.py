@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 import tkinter as tk
 
-from tkinter import ttk, font
+from tkinter import ttk, font, simpledialog, messagebox
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
@@ -16,6 +16,11 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+
+        # 프로그램 시작 시 사용자로부터 총 몇 문제를 풀지 팝업창으로 입력받음. 기본은 10개이고, 1개부터 100개까지 설정가능함.
+        self.num= simpledialog.askinteger("설정", "풀 문제의 개수(1~100개):", initialvalue=10, minvalue=1, maxvalue=100)
+        if self.num is None: # 취소 시 기본 10개로 함
+            self.num = 10
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -48,6 +53,11 @@ class VocabularyQuizApp:
         self.next_word()
 
     def next_word(self) -> None:
+        # 설정한 문제 수만큼 풀었을 때 알림을 띄우며 종료함.
+        if self.total >= self.num:
+            messagebox.showinfo("완료", f"설정한 {self.num}문제를 모두 풀었습니다!")
+            return
+
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
