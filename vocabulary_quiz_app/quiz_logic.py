@@ -24,3 +24,8 @@ def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
     return chooser.choice(words)
+
+
+def add_wrong_word(wrong_words: list[Word], word: Word) -> None:
+    if word not in wrong_words:
+        wrong_words.append(word)
