@@ -34,6 +34,8 @@ class VocabularyQuizApp:
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
 
+        self.answer_entry.bind("<Return>", self.onEnterKeyPressed)
+
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
@@ -69,3 +71,9 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    def onEnterKeyPressed(self, event) -> None:
+        if self.checked:
+            self.next_word()
+        else:
+            self.check_current()
