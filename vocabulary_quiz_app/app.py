@@ -42,6 +42,14 @@ class VocabularyQuizApp:
             side=tk.LEFT, padx=6
         )
 
+        self.show_answer_button = ttk.Button(
+            buttons,
+            text="정답 보기",
+            command=self.show_answer
+        )
+        self.show_answer_button.pack(side=tk.LEFT, padx=6)
+        self.show_answer_button.state(["disabled"])
+
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
@@ -69,3 +77,6 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    def show_answer(self) -> None:
+        pass
