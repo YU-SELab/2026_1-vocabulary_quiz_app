@@ -74,9 +74,12 @@ class VocabularyQuizApp:
             self.score += 1
             self.feedback_var.set("정답입니다!")
         else:
-            self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            self.feedback_var.set(f"오답입니다.")
+            self.show_answer_button.state(["!disabled"])
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
 
     def show_answer(self) -> None:
-        pass
+        if self.current is not None:
+            self.feedback_var.set(
+                f"정답은 '{self.current.meaning}'입니다.")
