@@ -35,6 +35,7 @@ flowchart LR
 - 정답/오답 피드백 표시
 - 점수 누적 표시
 - 다음 단어로 이동
+- CSV/JSON 파일로 단어장 가져오기 및 내보내기
 
 ## 🚀 Quick Start
 
@@ -45,6 +46,33 @@ python -m vocabulary_quiz_app.main
 ```
 
 실행하면 Tkinter 기반 단어 퀴즈 창이 열립니다.
+
+## 📥 단어장 가져오기 / 내보내기
+
+앱 하단의 **단어장 불러오기 / 단어장 내보내기** 버튼으로 외부 파일을 이용해 학습할 단어를 교체하거나 현재 단어장을 백업할 수 있습니다.
+
+지원 형식은 `.csv`와 `.json` 두 가지입니다.
+
+CSV 형식 (첫 줄 `term,meaning` 헤더는 선택):
+
+```csv
+term,meaning
+apple,사과
+book,책
+```
+
+JSON 형식:
+
+```json
+[
+  { "term": "apple", "meaning": "사과" },
+  { "term": "book", "meaning": "책" }
+]
+```
+
+불러올 때는 빈 값, 중복 단어, 제어 문자, 너무 긴 값, 인코딩 오류 등을 검증하여
+잘못된 파일이면 현재 단어장을 건드리지 않고 오류 메시지를 보여 줍니다.
+(BOM이 포함된 UTF-8 파일도 자동으로 처리합니다.)
 
 ## ✅ Test
 
@@ -58,10 +86,11 @@ pytest -q
 
 ```text
 vocabulary_quiz_app/
-├─ app.py        # Tkinter GUI 앱
-├─ data.py       # 기본 단어 목록
-├─ quiz_logic.py # 단어 선택 및 채점 로직
-└─ __main__.py   # python -m 실행 진입점
+├─ app.py         # Tkinter GUI 앱
+├─ data.py        # 기본 단어 목록
+├─ quiz_logic.py  # 단어 선택 및 채점 로직
+├─ wordlist_io.py # 단어장 CSV/JSON 가져오기·내보내기
+└─ main.py        # python -m 실행 진입점
 ```
 
 ## 🗺️ Roadmap
