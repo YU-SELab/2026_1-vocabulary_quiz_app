@@ -7,7 +7,6 @@ from tkinter import ttk, font
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
-
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
         self.words = words
@@ -17,6 +16,7 @@ class VocabularyQuizApp:
         self.score = 0
         self.total = 0
 
+ 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
@@ -33,6 +33,7 @@ class VocabularyQuizApp:
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
+        self.answer_entry.bind("<Return>", self.enter_key)
 
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
@@ -69,3 +70,8 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+    def enter_key(self, event):
+        if self.checked:
+            self.next_word()
+        else:
+            self.check_current()
