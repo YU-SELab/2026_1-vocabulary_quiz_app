@@ -55,7 +55,10 @@ class VocabularyQuizApp:
     def _load_next(self) -> None:
         pool = self.review_words if self.review_mode else self.words
         if not pool:
-            self.word_var.set("단어가 없습니다.")
+            if self.review_mode:
+                self._on_review_done()
+            else:
+                self.word_var.set("단어가 없습니다.")
             return
         self.current = draw_word(pool, self.rng)
         self.word_var.set(self.current.term)
@@ -74,6 +77,8 @@ class VocabularyQuizApp:
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("✓ 정답!")
+            if self.review_mode and self.current in self.review_words:
+                self.review_words.remove(self.current)
         else:
             self.feedback_var.set(f"✗ 오답! 정답: {self.current.meaning}")
             if not self.review_mode:
@@ -97,4 +102,21 @@ class VocabularyQuizApp:
         self.score_var.set("Score: 0/0")
         self.feedback_var.set("오답 복습 시작!")
         self.review_btn.config(state="disabled")
+        self._load_next()
+
+    def _on_review_done(self) -> None:
+        self.review_mode = False
+        self.review_words = []
+        self.word_var.set("복습 완료!")
+        self.feedback_var.set("오답 복습이 끝났습니다.")
+        self.check_btn.config(state="disabled")
+        self.next_btn.config(state="disabled")
+        self.review_btn.config(text="다시 시작", command=self._on_restart, state="normal")
+
+    def _on_restart(self) -> None:
+        self.score = 0
+        self.total = 0
+        self.score_var.set("Score: 0/0")
+        self.feedback_var.set("")
+        self.review_btn.config(text="오답 복습", command=self._on_review, state="disabled")
         self._load_next()
