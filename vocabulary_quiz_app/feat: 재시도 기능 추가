@@ -1,0 +1,10 @@
+correct_answer = "алим"
+
+while True:
+    answer = input("What is apple in Mongolian? ")
+
+    if answer == correct_answer:
+        print("Correct!")
+        break
+    else:
+        print("Wrong! Try again.")

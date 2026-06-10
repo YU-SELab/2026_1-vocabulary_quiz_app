@@ -15,3 +15,15 @@ def main() -> int:
 
 if __name__ == "__main__":
     main()
+
+score = 0
+
+answer = input("What is apple in Mongolian? ")
+
+if answer == "алим":
+    print("Correct!")
+    score += 1
+else:
+    print("Wrong!")
+
+print("Your score:", score)
