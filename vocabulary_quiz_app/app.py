@@ -32,6 +32,7 @@ class VocabularyQuizApp:
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
+        self.answer_entry.bind("<Return>", self.handle_enter_key)
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
 
         buttons = ttk.Frame(root)
@@ -55,6 +56,12 @@ class VocabularyQuizApp:
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
+
+    def handle_enter_key(self, event: tk.Event) -> None:
+        if self.checked:
+            self.next_word()
+        else:
+            self.check_current()
 
     def check_current(self) -> None:
         if self.current is None or self.checked:
