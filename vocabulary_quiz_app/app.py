@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import ttk, font
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.data import EASY_WORDS, HARD_WORDS
 
 
 class VocabularyQuizApp:
@@ -27,9 +28,31 @@ class VocabularyQuizApp:
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        self.difficulty_var = tk.StringVar(value="easy")
 
-        ttk.Label(root, text="영단어").pack(pady=(16, 4))
-        ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
+        ttk.Label(root, text="난이도").pack(pady=(16, 4))
+
+        difficulty_frame = ttk.Frame(root)
+        difficulty_frame.pack()
+
+        ttk.Radiobutton(
+            difficulty_frame,
+            text="Easy",
+            variable=self.difficulty_var,
+            value="easy",
+            command=self.next_word,
+        ).pack(side=tk.LEFT, padx=6)
+
+        ttk.Radiobutton(
+            difficulty_frame,
+            text="Hard",
+            variable=self.difficulty_var,
+            value="hard",
+            command=self.next_word,
+        ).pack(side=tk.LEFT, padx=6)
+
+        ttk.Label(root, text="영단어").pack(pady=(12, 4))
+        ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack().pack()
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
@@ -47,8 +70,13 @@ class VocabularyQuizApp:
 
         self.next_word()
 
+    def get_current_wordsDifficulty(self) -> list[Word]:
+        if self.difficulty_var.get() == "hard":
+            return HARD_WORDS
+        return EASY_WORDS
+
     def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+        self.current = draw_word(self.get_current_wordsDifficulty(), self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
