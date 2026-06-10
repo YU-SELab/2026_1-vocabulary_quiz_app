@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import random
 import tkinter as tk
-
 from tkinter import ttk, font
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
@@ -21,15 +20,28 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x330")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
+        self.example_var = tk.StringVar(value="")  # <- 예문을 담을 변수 추가
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
+
+        # --- 예문 표시 ---
+        # 문장이 길어지면 자동으로 줄바꿈
+        ttk.Label(
+            root, 
+            textvariable=self.example_var, 
+            font=("NanumGothic", 11, "italic"), 
+            foreground="dimgray", 
+            wraplength=380, 
+            justify="center"
+        ).pack(pady=(6, 0))
+        # ------------------------------
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
@@ -50,6 +62,12 @@ class VocabularyQuizApp:
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
         self.word_var.set(self.current.term)
+        
+        # --- [추가] 새 단어가 나올 때 예문 갱신 ---
+        # 예문이 없는 데이터라면 빈 문자열이 출력
+        self.example_var.set(getattr(self.current, "example", ""))
+        # ----------------------------------------
+        
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
         self.checked = False
