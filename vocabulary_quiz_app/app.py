@@ -7,7 +7,6 @@ from tkinter import ttk, font
 
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
-
 class VocabularyQuizApp:
     def __init__(self, root: tk.Tk, words: list[Word]) -> None:
         self.words = words
@@ -21,7 +20,7 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("450x280") # 버튼이 늘어나서 창 가로 길이를 살짝 넓혔습니다.
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -38,9 +37,11 @@ class VocabularyQuizApp:
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
-        ttk.Button(buttons, text="다음", command=self.next_word).pack(
-            side=tk.LEFT, padx=6
-        )
+        
+        # 새로 추가한 핵심 기능: 모를 때 바로 넘기는 패스 버튼
+        ttk.Button(buttons, text="패스(건너뛰기)", command=self.pass_word).pack(side=tk.LEFT, padx=6)
+
+        ttk.Button(buttons, text="다음", command=self.next_word).pack(side=tk.LEFT, padx=6)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -52,6 +53,16 @@ class VocabularyQuizApp:
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
+        self.checked = False
+        self.check_button.state(["!disabled"])
+        self.answer_entry.focus()
+        
+    # 패스 버튼을 눌렀을 때 작동하는 함수
+    def pass_word(self) -> None:
+        self.feedback_var.set(f"패스했습니다! (정답: {self.current.meaning})")
+        self.current = draw_word(self.words, self.rng)
+        self.word_var.set(self.current.term)
+        self.answer_entry.delete(0, tk.END)
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
