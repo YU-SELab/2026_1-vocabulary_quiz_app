@@ -58,20 +58,18 @@ class VocabularyQuizApp:
         self.answer_entry.focus()
 
     def check_current(self) -> None:
-        if self.current is None or self.checked:
+        if self.current is None:
             return
-        self.checked = True
-        self.total += 1
         user_input = self.answer_entry.get()
+        self.total_attempts += 1
         if check_answer(self.current, user_input):
-            self.score += 1
+            self.correct += 1
             self.feedback_var.set("정답입니다!")
         else:
-            self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
-        self.score_var.set(f"Score: {self.score}/{self.total}")
-        self.check_button.state(["disabled"])
+            self.feedback_var.set(f"오답입니다.")
+        self.update_score()
 
-     def update_score(self):
+    def update_score(self):
         self.score_var.set(
             f"시도: {self.total_attempts} / 정답: {self.correct}"
         )   
