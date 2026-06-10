@@ -24,3 +24,9 @@ def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
     return chooser.choice(words)
+
+def calculate_wrong_rate(score: int, total: int) -> float:
+    if total <= 0:
+        return 0.0
+    wrong = total - score
+    return (wrong / total) * 100

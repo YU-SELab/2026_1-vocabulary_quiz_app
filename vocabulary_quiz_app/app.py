@@ -5,7 +5,7 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word, calculate_wrong_rate
 
 
 class VocabularyQuizApp:
@@ -27,6 +27,7 @@ class VocabularyQuizApp:
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        self.wrong_rate_var = tk.StringVar(value="오답률: 0.0%")
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
@@ -44,6 +45,7 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
+        ttk.Label(root, textvariable=self.wrong_rate_var).pack()
 
         self.next_word()
 
@@ -68,4 +70,6 @@ class VocabularyQuizApp:
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
+        wrong_rate = calculate_wrong_rate(self.score, self.total)
+        self.wrong_rate_var.set(f"오답률: {wrong_rate:.1f}%")
         self.check_button.state(["disabled"])
