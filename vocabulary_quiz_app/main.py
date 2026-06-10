@@ -3,12 +3,11 @@ from __future__ import annotations
 import tkinter as tk
 
 from vocabulary_quiz_app.app import VocabularyQuizApp
-from vocabulary_quiz_app.data import WORDS
 
 
 def main() -> int:
     root = tk.Tk()
-    VocabularyQuizApp(root, WORDS)
+    VocabularyQuizApp(root)
     root.mainloop()
     return 0
 
