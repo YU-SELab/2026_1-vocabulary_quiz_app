@@ -16,6 +16,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.hint_var = tk.StringVar(value="")
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -30,6 +31,7 @@ class VocabularyQuizApp:
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
+        ttk.Label(root, textvariable=self.hint_var, font=("NanumGothic", 14), foreground="gray").pack(pady=5)
 
         self.answer_entry = ttk.Entry(root, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
@@ -49,6 +51,10 @@ class VocabularyQuizApp:
 
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
+        if self.current:
+            word_len = len(self.current.meaning)
+            hint_string = " ".join(["_"] * word_len)  # 알파벳 수만큼 _ 를 만들고 공백으로 연결
+            self.hint_var.set(f"[ {hint_string} ] ({word_len}글자)")
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
