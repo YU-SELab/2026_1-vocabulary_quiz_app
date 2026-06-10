@@ -2,9 +2,7 @@ from __future__ import annotations
 
 import random
 import tkinter as tk
-
 from tkinter import ttk, font
-
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
 
@@ -16,12 +14,13 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.incorrect_words: list[Word] = []
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("450x320")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -37,10 +36,15 @@ class VocabularyQuizApp:
         buttons = ttk.Frame(root)
         buttons.pack(pady=6)
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
-        self.check_button.pack(side=tk.LEFT, padx=6)
+        self.check_button.pack(side=tk.LEFT, padx=4)
+        
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
-            side=tk.LEFT, padx=6
+            side=tk.LEFT, padx=4
         )
+
+        # [새로운 기능] 전체 단어 연습 버튼 추가 (어제 기능은 제외)
+        self.practice_button = ttk.Button(buttons, text="전체 단어 연습", command=self.show_practice)
+        self.practice_button.pack(side=tk.LEFT, padx=4)
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
@@ -62,10 +66,37 @@ class VocabularyQuizApp:
         self.checked = True
         self.total += 1
         user_input = self.answer_entry.get()
+        
         if check_answer(self.current, user_input):
             self.score += 1
             self.feedback_var.set("정답입니다!")
         else:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+            if self.current not in self.incorrect_words:
+                self.incorrect_words.append(self.current)
+
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    # [새로운 기능] 전체 단어장 연습 팝업 창 함수
+    def show_practice(self) -> None:
+        popup = tk.Toplevel()
+        popup.title("Word List Practice")
+        popup.geometry("320x300")
+        
+        ttk.Label(popup, text="전체 단어장 연습 모드", font=("NanumGothic", 12, "bold")).pack(pady=10)
+        
+        frame = ttk.Frame(popup)
+        frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+        
+        scrollbar = ttk.Scrollbar(frame)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        box = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("NanumGothic", 11))
+        for word in self.words:
+            box.insert(tk.END, f" {word.term} : {word.meaning}")
+            
+        box.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.config(command=box.yview)
+        
+        ttk.Button(popup, text="닫기", command=popup.destroy).pack(pady=10)
