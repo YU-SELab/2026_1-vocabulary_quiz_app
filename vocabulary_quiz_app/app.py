@@ -73,7 +73,7 @@ class VocabularyQuizApp:
 
         self.answer_entry = ttk.Entry(frame, font=("NanumGothic", 14))
         self.answer_entry.pack(pady=12, ipadx=6, ipady=4)
-        self.answer_entry.bind("<Return>", lambda _: self.check_current())
+        self.answer_entry.bind("<Return>", self._on_enter)
 
         buttons = ttk.Frame(frame)
         buttons.pack(pady=6)
@@ -86,6 +86,12 @@ class VocabularyQuizApp:
         ttk.Label(frame, textvariable=self.score_var).pack()
 
         self.next_word()
+
+    def _on_enter(self, _event: object = None) -> None:
+        if self.checked:
+            self.next_word()
+        else:
+            self.check_current()
 
     def next_word(self) -> None:
         self.current = draw_word(self.words, self.rng)
