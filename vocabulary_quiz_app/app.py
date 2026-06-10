@@ -5,6 +5,7 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
+from vocabulary_quiz_app.daily_challenge_window import DailyChallengeWindow
 from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
 
 
@@ -21,7 +22,7 @@ class VocabularyQuizApp:
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x310")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -44,6 +45,12 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
+
+        ttk.Button(
+            root,
+            text="데일리 챌린지",
+            command=lambda: DailyChallengeWindow(root, self.words),
+        ).pack(pady=(8, 0))
 
         self.next_word()
 
