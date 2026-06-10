@@ -38,7 +38,7 @@ class VocabularyQuizApp:
         self.check_button = ttk.Button(buttons, text="채점", command=self.check_current)
         self.check_button.pack(side=tk.LEFT, padx=6)
         
-        # ✨ 새로 추가한 핵심 기능: 모를 때 바로 넘기는 패스 버튼!
+        # 새로 추가한 핵심 기능: 모를 때 바로 넘기는 패스 버튼
         ttk.Button(buttons, text="패스(건너뛰기)", command=self.pass_word).pack(side=tk.LEFT, padx=6)
 
         ttk.Button(buttons, text="다음", command=self.next_word).pack(side=tk.LEFT, padx=6)
@@ -57,7 +57,7 @@ class VocabularyQuizApp:
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
         
-    # ✨ 패스 버튼을 눌렀을 때 작동하는 함수
+    # 패스 버튼을 눌렀을 때 작동하는 함수
     def pass_word(self) -> None:
         self.feedback_var.set(f"패스했습니다! (정답: {self.current.meaning})")
         self.current = draw_word(self.words, self.rng)
