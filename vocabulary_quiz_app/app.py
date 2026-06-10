@@ -14,8 +14,9 @@ class VocabularyQuizApp:
         self.rng = random.Random()
         self.current: Word | None = None
         self.checked = False
-        self.score = 0
-        self.total = 0
+        self.correct = 0
+        self.total_attempts = 0
+        self.score_var = tk.StringVar(value="시도: 0/ 정답: 0")
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -69,3 +70,8 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+     def update_score(self):
+        self.score_var.set(
+            f"시도: {self.total_attempts} / 정답: {self.correct}"
+        )   
