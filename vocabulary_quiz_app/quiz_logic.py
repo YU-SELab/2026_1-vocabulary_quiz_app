@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import random
-
 from dataclasses import dataclass
 
 
@@ -9,6 +8,7 @@ from dataclasses import dataclass
 class Word:
     term: str
     meaning: str
+    example: str = ""  # <- [추가] 예문 필드를 추가하고 기본값을 빈 문자열로 설정합니다.
 
 
 def normalize_answer(text: str) -> str:
