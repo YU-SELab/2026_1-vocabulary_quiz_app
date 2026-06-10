@@ -64,6 +64,7 @@ class VocabularyQuizApp:
         if check_answer(self.current, user_input):
             self.correct += 1
             self.feedback_var.set("정답입니다!")
+            self.check_button.state(["disabled"])
         else:
             self.feedback_var.set(f"오답입니다.")
         self.update_score()
