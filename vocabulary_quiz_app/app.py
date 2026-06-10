@@ -16,6 +16,7 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.timer_job = None
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
@@ -27,6 +28,7 @@ class VocabularyQuizApp:
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
         self.feedback_var = tk.StringVar(value="")
         self.score_var = tk.StringVar(value="Score: 0/0")
+        self.timer_var = tk.StringVar(value="Time: 10")
 
         ttk.Label(root, text="영단어").pack(pady=(16, 4))
         ttk.Label(root, textvariable=self.word_var, font=("NanumGothic", 24)).pack()
@@ -44,6 +46,7 @@ class VocabularyQuizApp:
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
+        ttk.Label(root, textvariable=self.timer_var).pack()
 
         self.next_word()
 
@@ -55,6 +58,16 @@ class VocabularyQuizApp:
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
+        if self.timer_job is not None:
+            try:
+                self.answer_entry.after_cancel(self.timer_job)
+            except:
+                pass
+            self.timer_job = None
+
+        self.time_left = 10
+        self.timer_var.set(f"Time: {self.time_left}")
+        self.update_timer()
 
     def check_current(self) -> None:
         if self.current is None or self.checked:
@@ -69,3 +82,19 @@ class VocabularyQuizApp:
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    def update_timer(self) -> None:
+        if self.checked:
+            return
+
+        self.timer_var.set(f"Time: {self.time_left}")
+
+        if self.time_left > 0:
+            self.time_left -= 1
+            self.timer_job = self.answer_entry.after(1000, self.update_timer)
+        else:
+            self.feedback_var.set(f"시간 초과! 정답: {self.current.meaning}")
+            self.checked = True
+            self.total += 1
+            self.score_var.set(f"Score: {self.score}/{self.total}")
+            self.check_button.state(["disabled"])
