@@ -5,7 +5,13 @@ import tkinter as tk
 
 from tkinter import ttk, font
 
-from vocabulary_quiz_app.quiz_logic import Word, check_answer, draw_word
+from vocabulary_quiz_app.quiz_logic import (
+    Word,
+    add_wrong_word,
+    check_answer,
+    draw_word,
+    remove_wrong_word,
+)
 
 
 class VocabularyQuizApp:
@@ -16,12 +22,14 @@ class VocabularyQuizApp:
         self.checked = False
         self.score = 0
         self.total = 0
+        self.wrong_words: list[Word] = []
+        self.review_mode = False
 
         self.default_font = font.nametofont("TkDefaultFont")
         self.default_font.configure(family="NanumGothic", size=12)
 
         root.title("Vocabulary Quiz")
-        root.geometry("420x280")
+        root.geometry("420x300")
         root.resizable(False, False)
 
         self.word_var = tk.StringVar(value="단어를 불러오는 중...")
@@ -41,17 +49,29 @@ class VocabularyQuizApp:
         ttk.Button(buttons, text="다음", command=self.next_word).pack(
             side=tk.LEFT, padx=6
         )
+        ttk.Button(buttons, text="오답 복습", command=self.start_wrong_review).pack(
+            side=tk.LEFT, padx=6
+        )
 
         ttk.Label(root, textvariable=self.feedback_var).pack(pady=8)
         ttk.Label(root, textvariable=self.score_var).pack()
 
         self.next_word()
 
-    def next_word(self) -> None:
-        self.current = draw_word(self.words, self.rng)
+    def current_word_pool(self) -> list[Word]:
+        return self.wrong_words if self.review_mode else self.words
+
+    def next_word(self, keep_feedback: bool = False) -> None:
+        if self.review_mode and not self.wrong_words:
+            self.review_mode = False
+            self.feedback_var.set("복습할 오답이 없어 일반 퀴즈로 돌아갑니다.")
+            keep_feedback = True
+
+        self.current = draw_word(self.current_word_pool(), self.rng)
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
-        self.feedback_var.set("")
+        if not keep_feedback:
+            self.feedback_var.set("")
         self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
@@ -60,12 +80,36 @@ class VocabularyQuizApp:
         if self.current is None or self.checked:
             return
         self.checked = True
-        self.total += 1
         user_input = self.answer_entry.get()
-        if check_answer(self.current, user_input):
-            self.score += 1
-            self.feedback_var.set("정답입니다!")
+        is_correct = check_answer(self.current, user_input)
+
+        if not self.review_mode:
+            self.total += 1
+
+        if is_correct:
+            if not self.review_mode:
+                self.score += 1
+
+            if self.review_mode:
+                remove_wrong_word(self.wrong_words, self.current)
+                if not self.wrong_words:
+                    self.review_mode = False
+                    self.feedback_var.set("정답입니다! 오답 복습을 완료했습니다.")
+                else:
+                    self.feedback_var.set("정답입니다!")
+            else:
+                self.feedback_var.set("정답입니다!")
         else:
+            add_wrong_word(self.wrong_words, self.current)
             self.feedback_var.set(f"오답입니다. 정답: {self.current.meaning}")
+
         self.score_var.set(f"Score: {self.score}/{self.total}")
         self.check_button.state(["disabled"])
+
+    def start_wrong_review(self) -> None:
+        if not self.wrong_words:
+            self.feedback_var.set("복습할 오답이 없습니다.")
+            return
+        self.review_mode = True
+        self.feedback_var.set("오답 복습을 시작합니다.")
+        self.next_word(keep_feedback=True)
