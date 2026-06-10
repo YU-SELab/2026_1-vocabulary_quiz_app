@@ -53,7 +53,6 @@ class VocabularyQuizApp:
         self.word_var.set(self.current.term)
         self.answer_entry.delete(0, tk.END)
         self.feedback_var.set("")
-        self.checked = False
         self.check_button.state(["!disabled"])
         self.answer_entry.focus()
 
