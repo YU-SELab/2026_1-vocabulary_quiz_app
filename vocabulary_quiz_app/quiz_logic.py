@@ -24,3 +24,9 @@ def draw_word(words: list[Word], rng: random.Random | None = None) -> Word:
         raise ValueError("Word list is empty")
     chooser = rng if rng is not None else random
     return chooser.choice(words)
+
+def draw_word_from(words: list[Word], rng: random.Random | None = None) -> Word:
+    if not words:
+        raise ValueError("Word list is empty")
+    chooser = rng if rng is not None else random
+    return chooser.choice(words)
