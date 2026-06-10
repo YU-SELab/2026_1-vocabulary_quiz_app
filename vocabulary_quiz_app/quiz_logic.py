@@ -68,3 +68,19 @@ class MistakeTracker:
         if not self.counts:
             return "없음"
         return ", ".join(f"{w.term}×{c}" for w, c in self.counts.items())
+
+
+# 제한시간이 있는 한 문제의 점수를 계산한다.
+# - 맞히면 기본 점수(base) + 남은 시간 1초당 보너스(bonus_per_second)
+# - 틀리거나 시간 초과면 0점
+def score_with_time_bonus(
+    is_correct: bool,
+    seconds_left: int,
+    base: int = 10,
+    bonus_per_second: int = 2,
+) -> int:
+    if not is_correct:
+        return 0
+    # 음수 시간이 들어와도 0으로 막아 점수가 깎이지 않게 한다
+    safe_seconds = max(0, seconds_left)
+    return base + safe_seconds * bonus_per_second

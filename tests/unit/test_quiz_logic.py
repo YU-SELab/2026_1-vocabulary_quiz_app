@@ -1,7 +1,11 @@
 import random
 
 from vocabulary_quiz_app.quiz_logic import (
-    Word, check_answer, draw_word, MistakeTracker,
+    Word,
+    check_answer,
+    draw_word,
+    MistakeTracker,
+    score_with_time_bonus,
 )
 
 
@@ -58,15 +62,29 @@ def test_tracker_weighted_pick_favors_high_count() -> None:
     heavy = Word(term="heavy", meaning="무거움")
     light = Word(term="light", meaning="가벼움")
     t = MistakeTracker()
-    for _ in range(10):       # heavy는 10번 틀림 (가중치 10)
+    for _ in range(10):
         t.add(heavy)
-    t.add(light)              # light는 1번 (가중치 1)
+    t.add(light)
 
-    rng = random.Random(42)   # 시드 고정 → 결과 재현 가능
+    rng = random.Random(42)
     counts = {"heavy": 0, "light": 0}
     for _ in range(1000):
-        picked = t.pick(rng)
-        counts[picked.term] += 1
-
-    # 가중치가 10:1이므로 heavy가 light보다 훨씬 많이 뽑혀야 한다
+        counts[t.pick(rng).term] += 1
     assert counts["heavy"] > counts["light"] * 3
+
+
+def test_score_wrong_is_zero() -> None:
+    assert score_with_time_bonus(False, 9) == 0
+
+
+def test_score_correct_with_bonus() -> None:
+    assert score_with_time_bonus(True, 7) == 24   # 10 + 7*2
+    assert score_with_time_bonus(True, 0) == 10   # 막판에 맞힘
+
+
+def test_score_negative_seconds_clamped() -> None:
+    assert score_with_time_bonus(True, -5) == 10  # 음수여도 안 깎임
+
+
+def test_score_custom_rule() -> None:
+    assert score_with_time_bonus(True, 5, base=20, bonus_per_second=3) == 35
