@@ -59,6 +59,14 @@ class VocabularyQuizApp:
     def check_current(self) -> None:
         if self.current is None or self.checked:
             return
+        
+        answerInput = self.answer_entry.get()
+        
+        if len(answerInput.strip()) == 0:
+            self.feedback_var.set("단어를 적어주세요.")
+            self.answer_entry.focus()  # 입력 필드에 포커스 설정(채점 시 포커스가 사라지는 문제 방지를 위함)
+            return
+        
         self.checked = True
         self.total += 1
         user_input = self.answer_entry.get()
